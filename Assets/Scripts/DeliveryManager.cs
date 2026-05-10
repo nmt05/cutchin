@@ -47,6 +47,7 @@ public class DeliveryManager : MonoBehaviourPun {
 
     [PunRPC]
     public void SpawnRecipeRpc(int recipeIndex) {
+        Debug.Log($"[DeliveryManager] SpawnRecipeRpc fired. index={recipeIndex} IsMaster={PhotonNetwork.IsMasterClient} recipeListSOnull={recipeListSO == null}");
         if (recipeListSO == null) return;
         if (recipeIndex < 0 || recipeIndex >= recipeListSO.recipeSOList.Count) return;
 
