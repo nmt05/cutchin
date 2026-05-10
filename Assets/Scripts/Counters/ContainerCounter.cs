@@ -19,7 +19,7 @@ public class ContainerCounter : BaseCounter {
     }
 
     [PunRPC]
-    private void GrabbedObjectRpc() {
+    public void GrabbedObjectRpc() {
         OnPlayerGrabbedObject?.Invoke(this, EventArgs.Empty);
     }
 

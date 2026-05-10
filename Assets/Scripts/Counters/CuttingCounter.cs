@@ -68,14 +68,14 @@ public class CuttingCounter : BaseCounter, IHasProgress {
     }
 
     [PunRPC]
-    private void SyncProgressRpc(float progressNormalized) {
+    public void SyncProgressRpc(float progressNormalized) {
         OnProgressChanged?.Invoke(this, new IHasProgress.OnProgressChangedEventArgs {
             progressNormalized = progressNormalized
         });
     }
 
     [PunRPC]
-    private void CutRpc(float progressNormalized) {
+    public void CutRpc(float progressNormalized) {
         OnCut?.Invoke(this, EventArgs.Empty);
         OnAnyCut?.Invoke(this, EventArgs.Empty);
         OnProgressChanged?.Invoke(this, new IHasProgress.OnProgressChangedEventArgs {

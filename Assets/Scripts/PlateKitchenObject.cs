@@ -45,7 +45,7 @@ public class PlateKitchenObject : KitchenObject {
     }
 
     [PunRPC]
-    private void AddIngredientRpc(int kitchenObjectSOIndex) {
+    public void AddIngredientRpc(int kitchenObjectSOIndex) {
         KitchenObjectSO so = KitchenGameMultiplayer.Instance.GetKitchenObjectSOFromIndex(kitchenObjectSOIndex);
         if (so == null) return;
         if (kitchenObjectSOList == null) kitchenObjectSOList = new List<KitchenObjectSO>();

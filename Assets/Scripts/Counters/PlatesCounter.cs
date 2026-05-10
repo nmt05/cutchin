@@ -34,12 +34,12 @@ public class PlatesCounter : BaseCounter {
     }
 
     [PunRPC]
-    private void PlateSpawnedRpc() {
+    public void PlateSpawnedRpc() {
         OnPlateSpawned?.Invoke(this, EventArgs.Empty);
     }
 
     [PunRPC]
-    private void PlateRemovedRpc() {
+    public void PlateRemovedRpc() {
         OnPlateRemoved?.Invoke(this, EventArgs.Empty);
     }
 

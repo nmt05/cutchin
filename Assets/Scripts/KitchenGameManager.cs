@@ -56,7 +56,7 @@ public class KitchenGameManager : MonoBehaviourPun {
     }
 
     [PunRPC]
-    private void RequestStartGameRpc() {
+    public void RequestStartGameRpc() {
         if (!PhotonNetwork.IsMasterClient) return;
         if (state == State.WaitingToStart) {
             BroadcastSetState(State.CountdownToStart);
@@ -93,7 +93,7 @@ public class KitchenGameManager : MonoBehaviourPun {
     }
 
     [PunRPC]
-    private void SetStateRpc(int newState, double startedTime) {
+    public void SetStateRpc(int newState, double startedTime) {
         state = (State)newState;
         stateStartedTime = startedTime;
         OnStateChanged?.Invoke(this, EventArgs.Empty);

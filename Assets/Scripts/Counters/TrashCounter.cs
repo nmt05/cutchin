@@ -19,7 +19,7 @@ public class TrashCounter : BaseCounter {
     }
 
     [PunRPC]
-    private void TrashedRpc() {
+    public void TrashedRpc() {
         OnAnyObjectTrashed?.Invoke(this, EventArgs.Empty);
     }
 

@@ -46,7 +46,7 @@ public class DeliveryManager : MonoBehaviourPun {
     }
 
     [PunRPC]
-    private void SpawnRecipeRpc(int recipeIndex) {
+    public void SpawnRecipeRpc(int recipeIndex) {
         if (recipeListSO == null) return;
         if (recipeIndex < 0 || recipeIndex >= recipeListSO.recipeSOList.Count) return;
 
@@ -86,7 +86,7 @@ public class DeliveryManager : MonoBehaviourPun {
     }
 
     [PunRPC]
-    private void RecipeSuccessRpc(int recipeIndex) {
+    public void RecipeSuccessRpc(int recipeIndex) {
         if (recipeIndex < 0 || recipeIndex >= waitingRecipeSOList.Count) return;
         successfulRecipesAmount++;
         waitingRecipeSOList.RemoveAt(recipeIndex);
@@ -95,7 +95,7 @@ public class DeliveryManager : MonoBehaviourPun {
     }
 
     [PunRPC]
-    private void RecipeFailedRpc() {
+    public void RecipeFailedRpc() {
         OnRecipeFailed?.Invoke(this, EventArgs.Empty);
     }
 

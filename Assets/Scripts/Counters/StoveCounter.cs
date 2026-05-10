@@ -109,13 +109,13 @@ public class StoveCounter : BaseCounter, IHasProgress {
     }
 
     [PunRPC]
-    private void SyncStateRpc(int newState) {
+    public void SyncStateRpc(int newState) {
         state = (State)newState;
         OnStateChanged?.Invoke(this, new OnStateChangedEventArgs { state = state });
     }
 
     [PunRPC]
-    private void SyncProgressRpc(float progressNormalized) {
+    public void SyncProgressRpc(float progressNormalized) {
         OnProgressChanged?.Invoke(this, new IHasProgress.OnProgressChangedEventArgs {
             progressNormalized = progressNormalized
         });
