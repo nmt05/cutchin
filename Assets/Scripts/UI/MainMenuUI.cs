@@ -49,7 +49,7 @@ public class MainMenuUI : MonoBehaviour {
         qRT.anchorMin = spRT.anchorMin;
         qRT.anchorMax = spRT.anchorMax;
         qRT.sizeDelta = new Vector2(spSize.x * 0.5f, spSize.y * 0.7f);
-        qRT.anchoredPosition = new Vector2(spPos.x + spSize.x * 0.6f, spPos.y);
+        qRT.anchoredPosition = new Vector2(spPos.x + spSize.x * 0.9f, spPos.y);
     }
 
     private static void SetButtonLabel(Button button, string label) {
