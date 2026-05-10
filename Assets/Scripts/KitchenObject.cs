@@ -31,7 +31,7 @@ public class KitchenObject : MonoBehaviourPun, IPunInstantiateMagicCallback {
     }
 
     [PunRPC]
-    private void SetKitchenObjectParentRpc(int parentViewId) {
+    public void SetKitchenObjectParentRpc(int parentViewId) {
         SetKitchenObjectParentLocal(parentViewId);
     }
 

@@ -31,7 +31,7 @@ public class BaseCounter : MonoBehaviourPun, IKitchenObjectParent {
     }
 
     [PunRPC]
-    private void InteractMasterRpc(int playerViewId) {
+    public void InteractMasterRpc(int playerViewId) {
         if (!PhotonNetwork.IsMasterClient) return;
         Player player = ResolvePlayer(playerViewId);
         if (player == null) return;
@@ -39,7 +39,7 @@ public class BaseCounter : MonoBehaviourPun, IKitchenObjectParent {
     }
 
     [PunRPC]
-    private void InteractAlternateMasterRpc(int playerViewId) {
+    public void InteractAlternateMasterRpc(int playerViewId) {
         if (!PhotonNetwork.IsMasterClient) return;
         Player player = ResolvePlayer(playerViewId);
         if (player == null) return;

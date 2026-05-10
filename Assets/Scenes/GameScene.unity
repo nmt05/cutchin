@@ -6377,7 +6377,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   kitchenObjectListSO: {fileID: 11400000, guid: 68fb8341dc3306947b7a4462107b9092,
     type: 2}
-  playerPrefab: {fileID: 174002, guid: c9248d8e58293473bb27cf2f5505f88b, type: 3}
+  playerPrefab: {fileID: 7581680113184687203, guid: be15842988916c24c8980f7d53fbee0b,
+    type: 3}
   playerSpawnPoints:
   - {fileID: 1545136193}
   - {fileID: 1766978763}
