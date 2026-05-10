@@ -80,7 +80,7 @@ public class GameLauncher : MonoBehaviourPunCallbacks {
         TryStartGameIfRoomFull();
     }
 
-    public override void OnPlayerEnteredRoom(Player newPlayer) {
+    public override void OnPlayerEnteredRoom(Photon.Realtime.Player newPlayer) {
         TryStartGameIfRoomFull();
     }
 

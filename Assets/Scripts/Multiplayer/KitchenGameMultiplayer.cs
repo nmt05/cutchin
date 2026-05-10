@@ -95,7 +95,7 @@ public class KitchenGameMultiplayer : MonoBehaviourPunCallbacks {
         return kitchenObjectListSO.kitchenObjectSOList[index];
     }
 
-    public override void OnMasterClientSwitched(Player newMasterClient) {
+    public override void OnMasterClientSwitched(Photon.Realtime.Player newMasterClient) {
         Debug.Log("Master client switched to: " + newMasterClient.NickName);
     }
 }
