@@ -9,13 +9,66 @@ public class KitchenGameMultiplayer : MonoBehaviourPunCallbacks {
 
     public static KitchenGameMultiplayer Instance { get; private set; }
 
+    public const string MOUSE_PREFAB_NAME = "MousePrefab";
+    public const string SPEED_BUFF_PREFAB_NAME = "SpeedBuffPrefab";
+
     [SerializeField] private KitchenObjectListSO kitchenObjectListSO;
     [SerializeField] private GameObject playerPrefab;
     [SerializeField] private Transform[] playerSpawnPoints;
 
+    private GameObject mousePrefabRuntime;
+    private GameObject speedBuffPrefabRuntime;
+
     private void Awake() {
         Instance = this;
+        EnsurePlaceholderPrefabs();
         RegisterPrefabsWithDefaultPool();
+    }
+
+    private void EnsurePlaceholderPrefabs() {
+        if (mousePrefabRuntime == null) mousePrefabRuntime = BuildPlaceholderPrefab(MOUSE_PREFAB_NAME, Color.red, addMouse: true);
+        if (speedBuffPrefabRuntime == null) speedBuffPrefabRuntime = BuildPlaceholderPrefab(SPEED_BUFF_PREFAB_NAME, Color.green, addMouse: false);
+    }
+
+    private GameObject BuildPlaceholderPrefab(string name, Color color, bool addMouse) {
+        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        go.name = name;
+        go.transform.localScale = addMouse ? new Vector3(0.4f, 0.4f, 0.4f) : new Vector3(0.3f, 0.3f, 0.3f);
+
+        Renderer r = go.GetComponent<Renderer>();
+        Material mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+        if (mat.shader == null || mat.shader.name == "Hidden/InternalErrorShader") {
+            mat = new Material(Shader.Find("Standard"));
+        }
+        mat.color = color;
+        r.material = mat;
+
+        if (addMouse) {
+            int countersLayer = LayerMask.NameToLayer("Counters");
+            if (countersLayer >= 0) go.layer = countersLayer;
+            Rigidbody rb = go.AddComponent<Rigidbody>();
+            rb.isKinematic = true;
+            rb.useGravity = false;
+        } else {
+            // SpeedBuff trigger
+            BoxCollider bc = go.GetComponent<BoxCollider>();
+            if (bc != null) bc.isTrigger = true;
+        }
+
+        PhotonView pv = go.AddComponent<PhotonView>();
+        pv.Synchronization = ViewSynchronization.UnreliableOnChange;
+
+        if (addMouse) {
+            Mouse mouse = go.AddComponent<Mouse>();
+            pv.ObservedComponents = new List<Component> { mouse };
+            pv.ObservedComponents.RemoveAll(c => c == null);
+        } else {
+            go.AddComponent<SpeedBuffItem>();
+        }
+
+        go.SetActive(false);
+        DontDestroyOnLoad(go);
+        return go;
     }
 
     private void Start() {
@@ -49,6 +102,13 @@ public class KitchenGameMultiplayer : MonoBehaviourPunCallbacks {
             defaultPool.ResourceCache.Add(playerPrefab.name, playerPrefab);
         }
 
+        if (mousePrefabRuntime != null && !defaultPool.ResourceCache.ContainsKey(MOUSE_PREFAB_NAME)) {
+            defaultPool.ResourceCache.Add(MOUSE_PREFAB_NAME, mousePrefabRuntime);
+        }
+        if (speedBuffPrefabRuntime != null && !defaultPool.ResourceCache.ContainsKey(SPEED_BUFF_PREFAB_NAME)) {
+            defaultPool.ResourceCache.Add(SPEED_BUFF_PREFAB_NAME, speedBuffPrefabRuntime);
+        }
+
         if (kitchenObjectListSO == null) return;
         foreach (KitchenObjectSO so in kitchenObjectListSO.kitchenObjectSOList) {
             if (so == null || so.prefab == null) continue;
@@ -57,6 +117,16 @@ public class KitchenGameMultiplayer : MonoBehaviourPunCallbacks {
                 defaultPool.ResourceCache.Add(n, so.prefab.gameObject);
             }
         }
+    }
+
+    public void SpawnMouse(Vector3 position) {
+        if (!PhotonNetwork.IsMasterClient) return;
+        PhotonNetwork.Instantiate(MOUSE_PREFAB_NAME, position, Quaternion.identity);
+    }
+
+    public void SpawnSpeedBuff(Vector3 position) {
+        if (!PhotonNetwork.IsMasterClient) return;
+        PhotonNetwork.Instantiate(SPEED_BUFF_PREFAB_NAME, position, Quaternion.identity);
     }
 
     public KitchenObject SpawnKitchenObject(KitchenObjectSO kitchenObjectSO, IKitchenObjectParent kitchenObjectParent) {

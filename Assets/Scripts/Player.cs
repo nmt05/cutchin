@@ -30,6 +30,10 @@ public class Player : MonoBehaviourPun, IKitchenObjectParent {
     private KitchenObject kitchenObject;
     private Vector3 lastSyncedPosition;
 
+    private float speedMultiplier = 1f;
+    private float speedBuffEndTime;
+    private const float MOUSE_KILL_RADIUS = 2.5f;
+
 
     private void Start() {
         if (photonView.IsMine) {
@@ -73,10 +77,40 @@ public class Player : MonoBehaviourPun, IKitchenObjectParent {
         if (photonView.IsMine) {
             HandleMovement();
             HandleInteractions();
+            HandleMouseKill();
         } else {
             isWalking = (transform.position - lastSyncedPosition).sqrMagnitude > 0.00005f;
             lastSyncedPosition = transform.position;
         }
+
+        if (speedMultiplier != 1f && Time.time > speedBuffEndTime) {
+            speedMultiplier = 1f;
+        }
+    }
+
+    private void HandleMouseKill() {
+        if (!Input.GetKeyDown(KeyCode.Space)) return;
+        if (!PhotonNetwork.IsConnected || !PhotonNetwork.InRoom) return;
+
+        Mouse[] mice = Object.FindObjectsOfType<Mouse>();
+        foreach (Mouse m in mice) {
+            if (m == null) continue;
+            float dist = Vector3.Distance(transform.position, m.transform.position);
+            if (dist <= MOUSE_KILL_RADIUS) {
+                m.photonView.RPC("KillRpc", RpcTarget.MasterClient);
+            }
+        }
+    }
+
+    public void GiveSpeedBuff(float duration, float multiplier) {
+        if (!PhotonNetwork.IsMasterClient) return;
+        photonView.RPC(nameof(ApplySpeedBuffRpc), RpcTarget.All, duration, multiplier);
+    }
+
+    [PunRPC]
+    public void ApplySpeedBuffRpc(float duration, float multiplier) {
+        speedMultiplier = multiplier;
+        speedBuffEndTime = Time.time + duration;
     }
 
     public bool IsWalking() {
@@ -111,7 +145,7 @@ public class Player : MonoBehaviourPun, IKitchenObjectParent {
 
         Vector3 moveDir = new Vector3(inputVector.x, 0f, inputVector.y);
 
-        float moveDistance = moveSpeed * Time.deltaTime;
+        float moveDistance = moveSpeed * speedMultiplier * Time.deltaTime;
         float playerRadius = .7f;
         float playerHeight = 2f;
         bool canMove = !Physics.CapsuleCast(transform.position, transform.position + Vector3.up * playerHeight, playerRadius, moveDir, moveDistance);

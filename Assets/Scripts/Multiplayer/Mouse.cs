@@ -1,0 +1,67 @@
+using Photon.Pun;
+using UnityEngine;
+
+public class Mouse : MonoBehaviourPun, IPunObservable {
+
+    [SerializeField] private float moveSpeed = 2.5f;
+
+    private Vector3 networkPosition;
+
+
+    private void Start() {
+        networkPosition = transform.position;
+    }
+
+    private void Update() {
+        if (PhotonNetwork.IsMasterClient) {
+            Player target = FindNearestPlayer();
+            if (target != null) {
+                Vector3 dir = target.transform.position - transform.position;
+                dir.y = 0f;
+                if (dir.sqrMagnitude > 0.0001f) {
+                    transform.position += dir.normalized * moveSpeed * Time.deltaTime;
+                    transform.forward = Vector3.Slerp(transform.forward, dir.normalized, Time.deltaTime * 8f);
+                }
+            }
+        } else {
+            transform.position = Vector3.Lerp(transform.position, networkPosition, Time.deltaTime * 12f);
+        }
+    }
+
+    private Player FindNearestPlayer() {
+        Player[] players = Object.FindObjectsOfType<Player>();
+        Player nearest = null;
+        float bestDist = float.MaxValue;
+        foreach (Player p in players) {
+            float d = (p.transform.position - transform.position).sqrMagnitude;
+            if (d < bestDist) {
+                bestDist = d;
+                nearest = p;
+            }
+        }
+        return nearest;
+    }
+
+    public void Kill() {
+        if (!PhotonNetwork.IsMasterClient) return;
+        Vector3 deathPos = transform.position;
+        if (KitchenGameMultiplayer.Instance != null) {
+            KitchenGameMultiplayer.Instance.SpawnSpeedBuff(deathPos);
+        }
+        PhotonNetwork.Destroy(gameObject);
+    }
+
+    [PunRPC]
+    public void KillRpc() {
+        if (!PhotonNetwork.IsMasterClient) return;
+        Kill();
+    }
+
+    public void OnPhotonSerializeView(PhotonStream stream, PhotonMessageInfo info) {
+        if (stream.IsWriting) {
+            stream.SendNext(transform.position);
+        } else {
+            networkPosition = (Vector3)stream.ReceiveNext();
+        }
+    }
+}
