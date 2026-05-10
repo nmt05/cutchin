@@ -62,17 +62,33 @@ public class KitchenGameMultiplayer : MonoBehaviourPunCallbacks {
     public KitchenObject SpawnKitchenObject(KitchenObjectSO kitchenObjectSO, IKitchenObjectParent kitchenObjectParent) {
         if (!PhotonNetwork.IsMasterClient) return null;
 
-        int parentViewId = kitchenObjectParent.GetPhotonView().ViewID;
+        if (kitchenObjectSO == null) {
+            Debug.LogError("[KitchenGameMultiplayer] SpawnKitchenObject: kitchenObjectSO is null. The Counter is missing its SO reference in Inspector.");
+            return null;
+        }
+        if (kitchenObjectSO.prefab == null) {
+            Debug.LogError($"[KitchenGameMultiplayer] KitchenObjectSO '{kitchenObjectSO.name}' has no prefab assigned.");
+            return null;
+        }
+        if (kitchenObjectParent == null) {
+            Debug.LogError("[KitchenGameMultiplayer] kitchenObjectParent is null.");
+            return null;
+        }
+        PhotonView parentPv = kitchenObjectParent.GetPhotonView();
+        if (parentPv == null) {
+            Debug.LogError("[KitchenGameMultiplayer] kitchenObjectParent has no PhotonView (need PhotonView on the GameObject of the parent counter/player).");
+            return null;
+        }
+
+        int parentViewId = parentPv.ViewID;
         object[] instantiationData = new object[] { parentViewId };
 
-        GameObject go = PhotonNetwork.Instantiate(
-            kitchenObjectSO.prefab.gameObject.name,
-            Vector3.zero,
-            Quaternion.identity,
-            0,
-            instantiationData
-        );
-
+        string prefabName = kitchenObjectSO.prefab.gameObject.name;
+        GameObject go = PhotonNetwork.Instantiate(prefabName, Vector3.zero, Quaternion.identity, 0, instantiationData);
+        if (go == null) {
+            Debug.LogError($"[KitchenGameMultiplayer] PhotonNetwork.Instantiate('{prefabName}') returned null. Is the prefab registered in DefaultPool? Check that '{prefabName}' is in KitchenObjectListSO.");
+            return null;
+        }
         return go.GetComponent<KitchenObject>();
     }
 
