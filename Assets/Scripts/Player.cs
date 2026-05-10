@@ -92,7 +92,7 @@ public class Player : MonoBehaviourPun, IKitchenObjectParent {
         if (!Input.GetKeyDown(KeyCode.Space)) return;
         if (!PhotonNetwork.IsConnected || !PhotonNetwork.InRoom) return;
 
-        Mouse[] mice = Object.FindObjectsOfType<Mouse>();
+        Mouse[] mice = UnityEngine.Object.FindObjectsOfType<Mouse>();
         foreach (Mouse m in mice) {
             if (m == null) continue;
             float dist = Vector3.Distance(transform.position, m.transform.position);

@@ -29,7 +29,7 @@ public class Mouse : MonoBehaviourPun, IPunObservable {
     }
 
     private Player FindNearestPlayer() {
-        Player[] players = Object.FindObjectsOfType<Player>();
+        Player[] players = UnityEngine.Object.FindObjectsOfType<Player>();
         Player nearest = null;
         float bestDist = float.MaxValue;
         foreach (Player p in players) {

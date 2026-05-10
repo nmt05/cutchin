@@ -14,7 +14,7 @@ public class SpeedBuffItem : MonoBehaviourPun {
         if (!PhotonNetwork.IsMasterClient) return;
         if (consumed) return;
 
-        Player[] players = Object.FindObjectsOfType<Player>();
+        Player[] players = UnityEngine.Object.FindObjectsOfType<Player>();
         foreach (Player p in players) {
             float dist = Vector3.Distance(p.transform.position, transform.position);
             if (dist <= pickupRadius) {
