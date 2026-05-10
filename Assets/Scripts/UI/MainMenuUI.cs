@@ -18,7 +18,8 @@ public class MainMenuUI : MonoBehaviour {
         playButton.onClick.AddListener(StartQuickMatch);
 
         if (singlePlayerButton == null) {
-            singlePlayerButton = CloneButton(playButton, "SinglePlayerButton", "Single Player", new Vector2(0f, -70f));
+            singlePlayerButton = CloneButton(playButton, "SinglePlayerButton", "Single Player");
+            InsertBetween(singlePlayerButton, playButton, quitButton);
         }
         singlePlayerButton.onClick.AddListener(StartSinglePlayer);
 
@@ -29,15 +30,9 @@ public class MainMenuUI : MonoBehaviour {
         Time.timeScale = 1f;
     }
 
-    private static Button CloneButton(Button source, string newName, string newLabel, Vector2 offsetFromSource) {
+    private static Button CloneButton(Button source, string newName, string newLabel) {
         Button copy = Instantiate(source, source.transform.parent);
         copy.name = newName;
-
-        RectTransform srcRT = source.transform as RectTransform;
-        RectTransform copyRT = copy.transform as RectTransform;
-        if (srcRT != null && copyRT != null) {
-            copyRT.anchoredPosition = srcRT.anchoredPosition + offsetFromSource;
-        }
 
         TMP_Text label = copy.GetComponentInChildren<TMP_Text>(true);
         if (label != null) label.text = newLabel;
@@ -48,6 +43,22 @@ public class MainMenuUI : MonoBehaviour {
 
         copy.onClick.RemoveAllListeners();
         return copy;
+    }
+
+    // Places `mid` at quit's current position, then pushes quit down by the same Play→Quit gap.
+    // Result: Play, mid, quit evenly stacked.
+    private static void InsertBetween(Button mid, Button top, Button bottom) {
+        RectTransform topRT = top.transform as RectTransform;
+        RectTransform midRT = mid.transform as RectTransform;
+        RectTransform botRT = bottom.transform as RectTransform;
+        if (topRT == null || midRT == null || botRT == null) return;
+
+        Vector2 gap = botRT.anchoredPosition - topRT.anchoredPosition;
+        midRT.anchoredPosition = botRT.anchoredPosition;
+        botRT.anchoredPosition = botRT.anchoredPosition + gap;
+
+        // sibling order so it draws between visually too
+        mid.transform.SetSiblingIndex(top.transform.GetSiblingIndex() + 1);
     }
 
     private void StartSinglePlayer() {
