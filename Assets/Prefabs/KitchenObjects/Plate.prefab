@@ -48,14 +48,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 645777f8ef0513b40a5357bb044e1265, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  kitchenObjectSO: {fileID: 11400000, guid: c2b29260396631a4792f2e3e10773a1d, type: 2}
+  kitchenObjectSO: {fileID: 11400000, guid: c6dfa1166929e1e438e00e5d3b1c91b3, type: 2}
   validKitchenObjectSOList:
-  - {fileID: 11400000, guid: dc7206a372e873e44945cb9155f8c1ba, type: 2}
-  - {fileID: 11400000, guid: caea38706d21dfa40a744b22f2f86434, type: 2}
-  - {fileID: 11400000, guid: 8119098929e2ba14baf2c6ad491cf05e, type: 2}
-  - {fileID: 11400000, guid: c2481a7688752a94582d77f514752584, type: 2}
-  - {fileID: 11400000, guid: b01aa11918052354fa65a950245d8dec, type: 2}
-  - {fileID: 11400000, guid: 455ac2b492a3c3442bf926b427bb40d2, type: 2}
+  - {fileID: 11400000, guid: ff7fa1caefde2bb479ef128f63561f1f, type: 2}
+  - {fileID: 11400000, guid: 685838e03f9eca743b0d197bb46f6b93, type: 2}
+  - {fileID: 11400000, guid: 36841b1fd1a2284468ec50bf53562a08, type: 2}
+  - {fileID: 11400000, guid: 96c98c604dc5b1f4bb7b7dece7b262e0, type: 2}
+  - {fileID: 11400000, guid: a4e7b496a81e5d645b142f0931dffc93, type: 2}
+  - {fileID: 11400000, guid: 3c17aa637514cd0459e363c1f77149d2, type: 2}
 --- !u!114 &-4216247135246076626
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -640,49 +640,49 @@ PrefabInstance:
         type: 3}
       propertyPath: kitchenObjectSOGameObjectList.Array.data[0].kitchenObjectSO
       value: 
-      objectReference: {fileID: 11400000, guid: dc7206a372e873e44945cb9155f8c1ba,
+      objectReference: {fileID: 11400000, guid: ff7fa1caefde2bb479ef128f63561f1f,
         type: 2}
     - target: {fileID: 1220386243570416025, guid: 10e39c981f2de6441b54efde32ced8f0,
         type: 3}
       propertyPath: kitchenObjectSOGameObjectList.Array.data[1].kitchenObjectSO
       value: 
-      objectReference: {fileID: 11400000, guid: c2481a7688752a94582d77f514752584,
+      objectReference: {fileID: 11400000, guid: 96c98c604dc5b1f4bb7b7dece7b262e0,
         type: 2}
     - target: {fileID: 1220386243570416025, guid: 10e39c981f2de6441b54efde32ced8f0,
         type: 3}
       propertyPath: kitchenObjectSOGameObjectList.Array.data[2].kitchenObjectSO
       value: 
-      objectReference: {fileID: 11400000, guid: 455ac2b492a3c3442bf926b427bb40d2,
+      objectReference: {fileID: 11400000, guid: 3c17aa637514cd0459e363c1f77149d2,
         type: 2}
     - target: {fileID: 1220386243570416025, guid: 10e39c981f2de6441b54efde32ced8f0,
         type: 3}
       propertyPath: kitchenObjectSOGameObjectList.Array.data[3].kitchenObjectSO
       value: 
-      objectReference: {fileID: 11400000, guid: 8119098929e2ba14baf2c6ad491cf05e,
+      objectReference: {fileID: 11400000, guid: 36841b1fd1a2284468ec50bf53562a08,
         type: 2}
     - target: {fileID: 1220386243570416025, guid: 10e39c981f2de6441b54efde32ced8f0,
         type: 3}
       propertyPath: kitchenObjectSOGameObjectList.Array.data[4].kitchenObjectSO
       value: 
-      objectReference: {fileID: 11400000, guid: caea38706d21dfa40a744b22f2f86434,
+      objectReference: {fileID: 11400000, guid: 685838e03f9eca743b0d197bb46f6b93,
         type: 2}
     - target: {fileID: 1220386243570416025, guid: 10e39c981f2de6441b54efde32ced8f0,
         type: 3}
       propertyPath: kitchenObjectSOGameObjectList.Array.data[5].kitchenObjectSO
       value: 
-      objectReference: {fileID: 11400000, guid: b01aa11918052354fa65a950245d8dec,
+      objectReference: {fileID: 11400000, guid: a4e7b496a81e5d645b142f0931dffc93,
         type: 2}
     - target: {fileID: 1220386243570416025, guid: 10e39c981f2de6441b54efde32ced8f0,
         type: 3}
       propertyPath: kitchenObjectSOGameObjectList.Array.data[6].kitchenObjectSO
       value: 
-      objectReference: {fileID: 11400000, guid: dc7206a372e873e44945cb9155f8c1ba,
+      objectReference: {fileID: 11400000, guid: ff7fa1caefde2bb479ef128f63561f1f,
         type: 2}
     - target: {fileID: 1220386243570416025, guid: 10e39c981f2de6441b54efde32ced8f0,
         type: 3}
       propertyPath: kitchenObjectSOGameObjectList.Array.data[7].kitchenObjectSO
       value: 
-      objectReference: {fileID: 11400000, guid: dc7206a372e873e44945cb9155f8c1ba,
+      objectReference: {fileID: 11400000, guid: ff7fa1caefde2bb479ef128f63561f1f,
         type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

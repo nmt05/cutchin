@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2c1b9d05eef7cd94a9f0a6c230c7aefb, type: 3}
   m_Name: Tomato-TomatoSlices
   m_EditorClassIdentifier: 
-  input: {fileID: 11400000, guid: 0a615e1c7288587449871fd434e85ab6, type: 2}
-  output: {fileID: 11400000, guid: 455ac2b492a3c3442bf926b427bb40d2, type: 2}
+  input: {fileID: 11400000, guid: 6926a5801f9510948adf64fb0055651e, type: 2}
+  output: {fileID: 11400000, guid: 3c17aa637514cd0459e363c1f77149d2, type: 2}
   cuttingProgressMax: 3

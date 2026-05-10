@@ -78,7 +78,7 @@ PrefabInstance:
         type: 3}
       propertyPath: kitchenObjectSO
       value: 
-      objectReference: {fileID: 11400000, guid: e1a992a9fc8e0034894b898a3970c45f,
+      objectReference: {fileID: 11400000, guid: 0b9255a28f9c2c746b0b3e6aae0bd182,
         type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

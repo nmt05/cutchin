@@ -215,7 +215,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   counterTopPoint: {fileID: 8028450213966386773}
-  plateKitchenObjectSO: {fileID: 11400000, guid: c2b29260396631a4792f2e3e10773a1d,
+  plateKitchenObjectSO: {fileID: 11400000, guid: c6dfa1166929e1e438e00e5d3b1c91b3,
     type: 2}
 --- !u!4 &8028450213966386773 stripped
 Transform:

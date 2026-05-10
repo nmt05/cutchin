@@ -46,7 +46,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 18731aba0ca038f48a00d868ac09e5a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  kitchenObjectSO: {fileID: 11400000, guid: c2481a7688752a94582d77f514752584, type: 2}
+  kitchenObjectSO: {fileID: 11400000, guid: 96c98c604dc5b1f4bb7b7dece7b262e0, type: 2}
 --- !u!114 &-6938061212819206842
 MonoBehaviour:
   m_ObjectHideFlags: 0

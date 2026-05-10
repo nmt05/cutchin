@@ -328,7 +328,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 325808e67cabbcc458ca5299cadff5a9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  kitchenObjectSO: {fileID: 11400000, guid: 0a615e1c7288587449871fd434e85ab6, type: 2}
+  kitchenObjectSO: {fileID: 11400000, guid: 6926a5801f9510948adf64fb0055651e, type: 2}
   counterTopPoint: {fileID: 3185760948505332997}
 --- !u!4 &3185760948505332997 stripped
 Transform:

@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa4ca725c64943c438c89f37956fbe1f, type: 3}
   m_Name: MeatPattyUncooked-MeatPattyCooked
   m_EditorClassIdentifier: 
-  input: {fileID: 11400000, guid: e1a992a9fc8e0034894b898a3970c45f, type: 2}
-  output: {fileID: 11400000, guid: c2481a7688752a94582d77f514752584, type: 2}
+  input: {fileID: 11400000, guid: 0b9255a28f9c2c746b0b3e6aae0bd182, type: 2}
+  output: {fileID: 11400000, guid: 96c98c604dc5b1f4bb7b7dece7b262e0, type: 2}
   fryingTimerMax: 5

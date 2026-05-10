@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Salad
   m_EditorClassIdentifier: 
   kitchenObjectSOList:
-  - {fileID: 11400000, guid: caea38706d21dfa40a744b22f2f86434, type: 2}
-  - {fileID: 11400000, guid: 455ac2b492a3c3442bf926b427bb40d2, type: 2}
+  - {fileID: 11400000, guid: 685838e03f9eca743b0d197bb46f6b93, type: 2}
+  - {fileID: 11400000, guid: 3c17aa637514cd0459e363c1f77149d2, type: 2}
   recipeName: Salad
