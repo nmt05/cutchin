@@ -45,19 +45,21 @@ public class MainMenuUI : MonoBehaviour {
         return copy;
     }
 
-    // Places `mid` at quit's current position, then pushes quit down by the same Play→Quit gap.
-    // Result: Play, mid, quit evenly stacked.
+    // Places mid directly below top by its own height + padding,
+    // and pushes bottom down by the same shift to make room.
     private static void InsertBetween(Button mid, Button top, Button bottom) {
         RectTransform topRT = top.transform as RectTransform;
         RectTransform midRT = mid.transform as RectTransform;
         RectTransform botRT = bottom.transform as RectTransform;
         if (topRT == null || midRT == null || botRT == null) return;
 
-        Vector2 gap = botRT.anchoredPosition - topRT.anchoredPosition;
-        midRT.anchoredPosition = botRT.anchoredPosition;
-        botRT.anchoredPosition = botRT.anchoredPosition + gap;
+        float buttonHeight = midRT.rect.height;
+        if (buttonHeight <= 0f) buttonHeight = 60f;
+        float shift = buttonHeight + 20f;
 
-        // sibling order so it draws between visually too
+        midRT.anchoredPosition = topRT.anchoredPosition + Vector2.down * shift;
+        botRT.anchoredPosition = botRT.anchoredPosition + Vector2.down * shift;
+
         mid.transform.SetSiblingIndex(top.transform.GetSiblingIndex() + 1);
     }
 
@@ -69,8 +71,8 @@ public class MainMenuUI : MonoBehaviour {
         }
         playButton.interactable = false;
         if (singlePlayerButton != null) singlePlayerButton.interactable = false;
+        // Solo: skip LoadingScene. GameLauncher will load GameScene directly when its 1-player offline room is created.
         GameLauncher.Instance.StartSinglePlayer();
-        SceneManager.LoadScene("LoadingScene");
     }
 
     private static void QuitGame() {
