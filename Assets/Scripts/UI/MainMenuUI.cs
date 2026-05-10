@@ -16,12 +16,38 @@ public class MainMenuUI : MonoBehaviour {
 
     private void Awake() {
         playButton.onClick.AddListener(StartQuickMatch);
-        if (singlePlayerButton != null) singlePlayerButton.onClick.AddListener(StartSinglePlayer);
+
+        if (singlePlayerButton == null) {
+            singlePlayerButton = CloneButton(playButton, "SinglePlayerButton", "Single Player", new Vector2(0f, -70f));
+        }
+        singlePlayerButton.onClick.AddListener(StartSinglePlayer);
+
         quitButton.onClick.AddListener(QuitGame);
 
         if (statusPanel != null) statusPanel.SetActive(false);
 
         Time.timeScale = 1f;
+    }
+
+    private static Button CloneButton(Button source, string newName, string newLabel, Vector2 offsetFromSource) {
+        Button copy = Instantiate(source, source.transform.parent);
+        copy.name = newName;
+
+        RectTransform srcRT = source.transform as RectTransform;
+        RectTransform copyRT = copy.transform as RectTransform;
+        if (srcRT != null && copyRT != null) {
+            copyRT.anchoredPosition = srcRT.anchoredPosition + offsetFromSource;
+        }
+
+        TMP_Text label = copy.GetComponentInChildren<TMP_Text>(true);
+        if (label != null) label.text = newLabel;
+        else {
+            UnityEngine.UI.Text legacy = copy.GetComponentInChildren<UnityEngine.UI.Text>(true);
+            if (legacy != null) legacy.text = newLabel;
+        }
+
+        copy.onClick.RemoveAllListeners();
+        return copy;
     }
 
     private void StartSinglePlayer() {
