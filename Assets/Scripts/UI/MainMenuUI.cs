@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TMPro;
 
@@ -14,11 +15,20 @@ public class MainMenuUI : MonoBehaviour {
 
     private void Awake() {
         playButton.onClick.AddListener(StartQuickMatch);
-        quitButton.onClick.AddListener(() => Application.Quit());
+        quitButton.onClick.AddListener(QuitGame);
 
         if (statusPanel != null) statusPanel.SetActive(false);
 
         Time.timeScale = 1f;
+    }
+
+    private static void QuitGame() {
+        Debug.Log("[MainMenu] Quit clicked");
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 
     private void Start() {
@@ -42,13 +52,15 @@ public class MainMenuUI : MonoBehaviour {
     }
 
     private void StartQuickMatch() {
+        Debug.Log("[MainMenu] Play clicked");
         if (GameLauncher.Instance == null) {
+            Debug.LogError("[MainMenu] GameLauncher.Instance is null. Add a GameLauncher GameObject to MainMenuScene.");
             SetStatus("GameLauncher missing in scene");
             return;
         }
         playButton.interactable = false;
-        SetStatus("Connecting...");
         GameLauncher.Instance.QuickMatch();
+        SceneManager.LoadScene("LoadingScene");
     }
 
     private void GameLauncher_OnConnecting(object sender, EventArgs e) => SetStatus("Connecting...");

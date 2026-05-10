@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   AppSettings:
     AppIdRealtime: daf6107d-cc3d-41c9-a7de-995384f082f4
-    AppIdFusion:
-    AppIdChat:
-    AppIdVoice:
-    AppVersion:
+    AppIdFusion: 
+    AppIdChat: 
+    AppIdVoice: 
+    AppVersion: 
     UseNameServer: 1
     FixedRegion: asia
     Server: 
@@ -33,7 +33,28 @@ MonoBehaviour:
   EnableSupportLogger: 0
   RunInBackground: 1
   StartInOfflineMode: 0
-  RpcList: []
+  RpcList:
+  - AddIngredientRpc
+  - ClickRpc
+  - CutRpc
+  - DestroyRpc
+  - DestroySpaceship
+  - Fire
+  - GrabbedObjectRpc
+  - InteractAlternateMasterRpc
+  - InteractMasterRpc
+  - PlateRemovedRpc
+  - PlateSpawnedRpc
+  - RecipeFailedRpc
+  - RecipeSuccessRpc
+  - RequestStartGameRpc
+  - RespawnSpaceship
+  - SetKitchenObjectParentRpc
+  - SetStateRpc
+  - SpawnRecipeRpc
+  - SyncProgressRpc
+  - SyncStateRpc
+  - TrashedRpc
   DisableAutoOpenWizard: 1
   ShowSettings: 0
   DevRegionSetOnce: 0

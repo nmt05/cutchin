@@ -50,9 +50,9 @@ public class KitchenGameManager : MonoBehaviourPun {
     }
 
     private void GameInput_OnInteractAction(object sender, EventArgs e) {
-        if (state == State.WaitingToStart) {
-            photonView.RPC(nameof(RequestStartGameRpc), RpcTarget.MasterClient);
-        }
+        if (state != State.WaitingToStart) return;
+        if (!PhotonNetwork.IsConnected || !PhotonNetwork.InRoom) return;
+        photonView.RPC(nameof(RequestStartGameRpc), RpcTarget.MasterClient);
     }
 
     [PunRPC]

@@ -20,11 +20,13 @@ public class BaseCounter : MonoBehaviourPun, IKitchenObjectParent {
 
     public void Interact(Player player) {
         if (player == null) return;
+        if (!PhotonNetwork.IsConnected || !PhotonNetwork.InRoom) return;
         photonView.RPC(nameof(InteractMasterRpc), RpcTarget.MasterClient, player.photonView.ViewID);
     }
 
     public void InteractAlternate(Player player) {
         if (player == null) return;
+        if (!PhotonNetwork.IsConnected || !PhotonNetwork.InRoom) return;
         photonView.RPC(nameof(InteractAlternateMasterRpc), RpcTarget.MasterClient, player.photonView.ViewID);
     }
 

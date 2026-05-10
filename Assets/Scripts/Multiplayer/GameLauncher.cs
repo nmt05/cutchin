@@ -33,11 +33,13 @@ public class GameLauncher : MonoBehaviourPunCallbacks {
     }
 
     public void QuickMatch() {
+        Debug.Log($"[GameLauncher] QuickMatch called. IsConnected={PhotonNetwork.IsConnected} InLobby={PhotonNetwork.InLobby}");
         isAttemptingQuickMatch = true;
         if (!PhotonNetwork.IsConnected) {
             OnConnecting?.Invoke(this, EventArgs.Empty);
             PhotonNetwork.GameVersion = Application.version;
-            PhotonNetwork.ConnectUsingSettings();
+            bool ok = PhotonNetwork.ConnectUsingSettings();
+            Debug.Log($"[GameLauncher] ConnectUsingSettings returned {ok}");
         } else if (PhotonNetwork.InLobby) {
             JoinOrCreateRoom();
         } else {
@@ -52,6 +54,7 @@ public class GameLauncher : MonoBehaviourPunCallbacks {
     }
 
     public override void OnConnectedToMaster() {
+        Debug.Log("[GameLauncher] OnConnectedToMaster");
         OnConnected?.Invoke(this, EventArgs.Empty);
         if (isAttemptingQuickMatch) {
             PhotonNetwork.JoinLobby();
@@ -59,9 +62,16 @@ public class GameLauncher : MonoBehaviourPunCallbacks {
     }
 
     public override void OnJoinedLobby() {
+        Debug.Log("[GameLauncher] OnJoinedLobby");
         if (isAttemptingQuickMatch) {
             JoinOrCreateRoom();
         }
+    }
+
+    public override void OnJoinedRoom() {
+        Debug.Log($"[GameLauncher] OnJoinedRoom. PlayerCount={PhotonNetwork.CurrentRoom.PlayerCount}/{PhotonNetwork.CurrentRoom.MaxPlayers} IsMaster={PhotonNetwork.IsMasterClient}");
+        OnJoinedLobbyRoom?.Invoke(this, EventArgs.Empty);
+        TryStartGameIfRoomFull();
     }
 
     private void JoinOrCreateRoom() {
@@ -75,12 +85,8 @@ public class GameLauncher : MonoBehaviourPunCallbacks {
             });
     }
 
-    public override void OnJoinedRoom() {
-        OnJoinedLobbyRoom?.Invoke(this, EventArgs.Empty);
-        TryStartGameIfRoomFull();
-    }
-
     public override void OnPlayerEnteredRoom(Photon.Realtime.Player newPlayer) {
+        Debug.Log($"[GameLauncher] OnPlayerEnteredRoom {newPlayer.NickName} -- now {PhotonNetwork.CurrentRoom.PlayerCount}/{PhotonNetwork.CurrentRoom.MaxPlayers}");
         TryStartGameIfRoomFull();
     }
 
