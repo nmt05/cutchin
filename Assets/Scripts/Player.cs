@@ -1,13 +1,15 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
+using Photon.Pun;
 using UnityEngine;
 
-public class Player : MonoBehaviour, IKitchenObjectParent {
+public class Player : MonoBehaviourPun, IKitchenObjectParent {
 
 
-    public static Player Instance { get; private set; }
+    public static event EventHandler OnAnyPlayerSpawned;
 
+    public static Player LocalInstance { get; private set; }
+
+    public static Player Instance => LocalInstance;
 
 
     public event EventHandler OnPickedSomething;
@@ -18,7 +20,6 @@ public class Player : MonoBehaviour, IKitchenObjectParent {
 
 
     [SerializeField] private float moveSpeed = 7f;
-    [SerializeField] private GameInput gameInput;
     [SerializeField] private LayerMask countersLayerMask;
     [SerializeField] private Transform kitchenObjectHoldPoint;
 
@@ -27,30 +28,41 @@ public class Player : MonoBehaviour, IKitchenObjectParent {
     private Vector3 lastInteractDir;
     private BaseCounter selectedCounter;
     private KitchenObject kitchenObject;
+    private Vector3 lastSyncedPosition;
 
-
-    private void Awake() {
-        if (Instance != null) {
-            Debug.LogError("There is more than one Player instance");
-        }
-        Instance = this;
-    }
 
     private void Start() {
-        gameInput.OnInteractAction += GameInput_OnInteractAction;
-        gameInput.OnInteractAlternateAction += GameInput_OnInteractAlternateAction;
+        if (photonView.IsMine) {
+            LocalInstance = this;
+
+            if (GameInput.Instance != null) {
+                GameInput.Instance.OnInteractAction += GameInput_OnInteractAction;
+                GameInput.Instance.OnInteractAlternateAction += GameInput_OnInteractAlternateAction;
+            }
+
+            OnAnyPlayerSpawned?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    private void OnDestroy() {
+        if (photonView.IsMine && GameInput.Instance != null) {
+            GameInput.Instance.OnInteractAction -= GameInput_OnInteractAction;
+            GameInput.Instance.OnInteractAlternateAction -= GameInput_OnInteractAlternateAction;
+        }
     }
 
     private void GameInput_OnInteractAlternateAction(object sender, EventArgs e) {
-        if (!KitchenGameManager.Instance.IsGamePlaying()) return;
+        if (!photonView.IsMine) return;
+        if (KitchenGameManager.Instance == null || !KitchenGameManager.Instance.IsGamePlaying()) return;
 
         if (selectedCounter != null) {
             selectedCounter.InteractAlternate(this);
         }
     }
 
-    private void GameInput_OnInteractAction(object sender, System.EventArgs e) {
-        if (!KitchenGameManager.Instance.IsGamePlaying()) return;
+    private void GameInput_OnInteractAction(object sender, EventArgs e) {
+        if (!photonView.IsMine) return;
+        if (KitchenGameManager.Instance == null || !KitchenGameManager.Instance.IsGamePlaying()) return;
 
         if (selectedCounter != null) {
             selectedCounter.Interact(this);
@@ -58,8 +70,13 @@ public class Player : MonoBehaviour, IKitchenObjectParent {
     }
 
     private void Update() {
-        HandleMovement();
-        HandleInteractions();
+        if (photonView.IsMine) {
+            HandleMovement();
+            HandleInteractions();
+        } else {
+            isWalking = (transform.position - lastSyncedPosition).sqrMagnitude > 0.00005f;
+            lastSyncedPosition = transform.position;
+        }
     }
 
     public bool IsWalking() {
@@ -67,7 +84,7 @@ public class Player : MonoBehaviour, IKitchenObjectParent {
     }
 
     private void HandleInteractions() {
-        Vector2 inputVector = gameInput.GetMovementVectorNormalized();
+        Vector2 inputVector = GameInput.Instance.GetMovementVectorNormalized();
 
         Vector3 moveDir = new Vector3(inputVector.x, 0f, inputVector.y);
 
@@ -78,13 +95,11 @@ public class Player : MonoBehaviour, IKitchenObjectParent {
         float interactDistance = 2f;
         if (Physics.Raycast(transform.position, lastInteractDir, out RaycastHit raycastHit, interactDistance, countersLayerMask)) {
             if (raycastHit.transform.TryGetComponent(out BaseCounter baseCounter)) {
-                // Has ClearCounter
                 if (baseCounter != selectedCounter) {
                     SetSelectedCounter(baseCounter);
                 }
             } else {
                 SetSelectedCounter(null);
-
             }
         } else {
             SetSelectedCounter(null);
@@ -92,7 +107,7 @@ public class Player : MonoBehaviour, IKitchenObjectParent {
     }
 
     private void HandleMovement() {
-        Vector2 inputVector = gameInput.GetMovementVectorNormalized();
+        Vector2 inputVector = GameInput.Instance.GetMovementVectorNormalized();
 
         Vector3 moveDir = new Vector3(inputVector.x, 0f, inputVector.y);
 
@@ -102,27 +117,17 @@ public class Player : MonoBehaviour, IKitchenObjectParent {
         bool canMove = !Physics.CapsuleCast(transform.position, transform.position + Vector3.up * playerHeight, playerRadius, moveDir, moveDistance);
 
         if (!canMove) {
-            // Cannot move towards moveDir
-
-            // Attempt only X movement
             Vector3 moveDirX = new Vector3(moveDir.x, 0, 0).normalized;
             canMove = (moveDir.x < -.5f || moveDir.x > +.5f) && !Physics.CapsuleCast(transform.position, transform.position + Vector3.up * playerHeight, playerRadius, moveDirX, moveDistance);
 
             if (canMove) {
-                // Can move only on the X
                 moveDir = moveDirX;
             } else {
-                // Cannot move only on the X
-
-                // Attempt only Z movement
                 Vector3 moveDirZ = new Vector3(0, 0, moveDir.z).normalized;
                 canMove = (moveDir.z < -.5f || moveDir.z > +.5f) && !Physics.CapsuleCast(transform.position, transform.position + Vector3.up * playerHeight, playerRadius, moveDirZ, moveDistance);
 
                 if (canMove) {
-                    // Can move only on the Z
                     moveDir = moveDirZ;
-                } else {
-                    // Cannot move in any direction
                 }
             }
         }
@@ -167,6 +172,10 @@ public class Player : MonoBehaviour, IKitchenObjectParent {
 
     public bool HasKitchenObject() {
         return kitchenObject != null;
+    }
+
+    public PhotonView GetPhotonView() {
+        return photonView;
     }
 
 }

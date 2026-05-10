@@ -1,17 +1,18 @@
-using System.Collections;
-using System.Collections.Generic;
+using Photon.Pun;
 using UnityEngine;
 
 public interface IKitchenObjectParent {
 
-    public Transform GetKitchenObjectFollowTransform();
+    Transform GetKitchenObjectFollowTransform();
 
-    public void SetKitchenObject(KitchenObject kitchenObject);
+    void SetKitchenObject(KitchenObject kitchenObject);
 
-    public KitchenObject GetKitchenObject();
+    KitchenObject GetKitchenObject();
 
-    public void ClearKitchenObject();
+    void ClearKitchenObject();
 
-    public bool HasKitchenObject();
+    bool HasKitchenObject();
+
+    PhotonView GetPhotonView();
 
 }

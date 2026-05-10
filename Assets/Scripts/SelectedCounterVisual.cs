@@ -1,5 +1,4 @@
-using System.Collections;
-using System.Collections.Generic;
+using System;
 using UnityEngine;
 
 public class SelectedCounterVisual : MonoBehaviour {
@@ -9,8 +8,34 @@ public class SelectedCounterVisual : MonoBehaviour {
     [SerializeField] private GameObject[] visualGameObjectArray;
 
 
+    private bool subscribed;
+
+
     private void Start() {
-        Player.Instance.OnSelectedCounterChanged += Player_OnSelectedCounterChanged;
+        if (Player.LocalInstance != null) {
+            SubscribeToLocalPlayer(Player.LocalInstance);
+        } else {
+            Player.OnAnyPlayerSpawned += Player_OnAnyPlayerSpawned;
+        }
+    }
+
+    private void OnDestroy() {
+        Player.OnAnyPlayerSpawned -= Player_OnAnyPlayerSpawned;
+        if (subscribed && Player.LocalInstance != null) {
+            Player.LocalInstance.OnSelectedCounterChanged -= Player_OnSelectedCounterChanged;
+        }
+    }
+
+    private void Player_OnAnyPlayerSpawned(object sender, EventArgs e) {
+        if (sender is Player p) {
+            SubscribeToLocalPlayer(p);
+        }
+    }
+
+    private void SubscribeToLocalPlayer(Player player) {
+        if (subscribed) return;
+        player.OnSelectedCounterChanged += Player_OnSelectedCounterChanged;
+        subscribed = true;
     }
 
     private void Player_OnSelectedCounterChanged(object sender, Player.OnSelectedCounterChangedEventArgs e) {

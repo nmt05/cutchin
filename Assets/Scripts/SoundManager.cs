@@ -28,9 +28,24 @@ public class SoundManager : MonoBehaviour {
         DeliveryManager.Instance.OnRecipeSuccess += DeliveryManager_OnRecipeSuccess;
         DeliveryManager.Instance.OnRecipeFailed += DeliveryManager_OnRecipeFailed;
         CuttingCounter.OnAnyCut += CuttingCounter_OnAnyCut;
-        Player.Instance.OnPickedSomething += Player_OnPickedSomething;
         BaseCounter.OnAnyObjectPlacedHere += BaseCounter_OnAnyObjectPlacedHere;
         TrashCounter.OnAnyObjectTrashed += TrashCounter_OnAnyObjectTrashed;
+
+        if (Player.LocalInstance != null) {
+            SubscribeLocalPlayer(Player.LocalInstance);
+        } else {
+            Player.OnAnyPlayerSpawned += Player_OnAnyPlayerSpawned;
+        }
+    }
+
+    private void Player_OnAnyPlayerSpawned(object sender, System.EventArgs e) {
+        if (sender is Player p) {
+            SubscribeLocalPlayer(p);
+        }
+    }
+
+    private void SubscribeLocalPlayer(Player player) {
+        player.OnPickedSomething += Player_OnPickedSomething;
     }
 
     private void TrashCounter_OnAnyObjectTrashed(object sender, System.EventArgs e) {
@@ -44,7 +59,9 @@ public class SoundManager : MonoBehaviour {
     }
 
     private void Player_OnPickedSomething(object sender, System.EventArgs e) {
-        PlaySound(audioClipRefsSO.objectPickup, Player.Instance.transform.position);
+        if (sender is Player p) {
+            PlaySound(audioClipRefsSO.objectPickup, p.transform.position);
+        }
     }
 
     private void CuttingCounter_OnAnyCut(object sender, System.EventArgs e) {

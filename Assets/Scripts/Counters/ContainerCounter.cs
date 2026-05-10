@@ -1,6 +1,5 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
+using Photon.Pun;
 using UnityEngine;
 
 public class ContainerCounter : BaseCounter {
@@ -12,13 +11,16 @@ public class ContainerCounter : BaseCounter {
     [SerializeField] private KitchenObjectSO kitchenObjectSO;
 
 
-    public override void Interact(Player player) {
+    protected override void InteractMaster(Player player) {
         if (!player.HasKitchenObject()) {
-            // Player is not carrying anything
             KitchenObject.SpawnKitchenObject(kitchenObjectSO, player);
-
-            OnPlayerGrabbedObject?.Invoke(this, EventArgs.Empty);
+            photonView.RPC(nameof(GrabbedObjectRpc), RpcTarget.All);
         }
+    }
+
+    [PunRPC]
+    private void GrabbedObjectRpc() {
+        OnPlayerGrabbedObject?.Invoke(this, EventArgs.Empty);
     }
 
 }

@@ -1,6 +1,6 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
+using Photon.Pun;
 using UnityEngine;
 
 public class PlateKitchenObject : KitchenObject {
@@ -24,21 +24,38 @@ public class PlateKitchenObject : KitchenObject {
 
     public bool TryAddIngredient(KitchenObjectSO kitchenObjectSO) {
         if (!validKitchenObjectSOList.Contains(kitchenObjectSO)) {
-            // Not a valid ingredient
             return false;
         }
         if (kitchenObjectSOList.Contains(kitchenObjectSO)) {
-            // Already has this type
             return false;
-        } else {
-            kitchenObjectSOList.Add(kitchenObjectSO);
-
-            OnIngredientAdded?.Invoke(this, new OnIngredientAddedEventArgs {
-                kitchenObjectSO = kitchenObjectSO
-            });
-
-            return true;
         }
+
+        if (!PhotonNetwork.IsMasterClient) {
+            return false;
+        }
+
+        int index = KitchenGameMultiplayer.Instance.GetKitchenObjectSOIndex(kitchenObjectSO);
+        if (index < 0) {
+            Debug.LogError($"KitchenObjectSO '{kitchenObjectSO.name}' not in KitchenObjectListSO");
+            return false;
+        }
+
+        photonView.RPC(nameof(AddIngredientRpc), RpcTarget.AllBuffered, index);
+        return true;
+    }
+
+    [PunRPC]
+    private void AddIngredientRpc(int kitchenObjectSOIndex) {
+        KitchenObjectSO so = KitchenGameMultiplayer.Instance.GetKitchenObjectSOFromIndex(kitchenObjectSOIndex);
+        if (so == null) return;
+        if (kitchenObjectSOList == null) kitchenObjectSOList = new List<KitchenObjectSO>();
+        if (kitchenObjectSOList.Contains(so)) return;
+
+        kitchenObjectSOList.Add(so);
+
+        OnIngredientAdded?.Invoke(this, new OnIngredientAddedEventArgs {
+            kitchenObjectSO = so
+        });
     }
 
     public List<KitchenObjectSO> GetKitchenObjectSOList() {

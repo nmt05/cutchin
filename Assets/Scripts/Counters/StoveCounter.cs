@@ -1,8 +1,6 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
+using Photon.Pun;
 using UnityEngine;
-using static CuttingCounter;
 
 public class StoveCounter : BaseCounter, IHasProgress {
 
@@ -38,137 +36,93 @@ public class StoveCounter : BaseCounter, IHasProgress {
     }
 
     private void Update() {
-        if (HasKitchenObject()) {
-            switch (state) {
-                case State.Idle:
-                    break;
-                case State.Frying:
-                    fryingTimer += Time.deltaTime;
+        if (!PhotonNetwork.IsMasterClient) return;
+        if (!HasKitchenObject()) return;
 
-                    OnProgressChanged?.Invoke(this, new IHasProgress.OnProgressChangedEventArgs {
-                        progressNormalized = fryingTimer / fryingRecipeSO.fryingTimerMax
-                    });
+        switch (state) {
+            case State.Idle:
+                break;
+            case State.Frying:
+                fryingTimer += Time.deltaTime;
+                photonView.RPC(nameof(SyncProgressRpc), RpcTarget.All, fryingTimer / fryingRecipeSO.fryingTimerMax);
 
-                    if (fryingTimer > fryingRecipeSO.fryingTimerMax) {
-                        // Fried
-                        GetKitchenObject().DestroySelf();
+                if (fryingTimer > fryingRecipeSO.fryingTimerMax) {
+                    KitchenObjectSO inputSO = GetKitchenObject().GetKitchenObjectSO();
+                    GetKitchenObject().DestroySelf();
 
-                        KitchenObject.SpawnKitchenObject(fryingRecipeSO.output, this);
+                    KitchenObject.SpawnKitchenObject(fryingRecipeSO.output, this);
 
-                        state = State.Fried;
-                        burningTimer = 0f;
-                        burningRecipeSO = GetBurningRecipeSOWithInput(GetKitchenObject().GetKitchenObjectSO());
-
-                        OnStateChanged?.Invoke(this, new OnStateChangedEventArgs {
-                            state = state
-                        });
-                    }
-                    break;
-                case State.Fried:
-                    burningTimer += Time.deltaTime;
-
-                    OnProgressChanged?.Invoke(this, new IHasProgress.OnProgressChangedEventArgs {
-                        progressNormalized = burningTimer / burningRecipeSO.burningTimerMax
-                    });
+                    burningRecipeSO = GetBurningRecipeSOWithInput(fryingRecipeSO.output);
+                    burningTimer = 0f;
+                    BroadcastStateChange(State.Fried);
+                }
+                break;
+            case State.Fried:
+                burningTimer += Time.deltaTime;
+                if (burningRecipeSO != null) {
+                    photonView.RPC(nameof(SyncProgressRpc), RpcTarget.All, burningTimer / burningRecipeSO.burningTimerMax);
 
                     if (burningTimer > burningRecipeSO.burningTimerMax) {
-                        // Fried
                         GetKitchenObject().DestroySelf();
-
                         KitchenObject.SpawnKitchenObject(burningRecipeSO.output, this);
-
-                        state = State.Burned;
-
-                        OnStateChanged?.Invoke(this, new OnStateChangedEventArgs {
-                            state = state
-                        });
-
-                        OnProgressChanged?.Invoke(this, new IHasProgress.OnProgressChangedEventArgs {
-                            progressNormalized = 0f
-                        });
+                        BroadcastStateChange(State.Burned);
+                        photonView.RPC(nameof(SyncProgressRpc), RpcTarget.All, 0f);
                     }
-                    break;
-                case State.Burned:
-                    break;
-            }
+                }
+                break;
+            case State.Burned:
+                break;
         }
     }
 
-    public override void Interact(Player player) {
+    protected override void InteractMaster(Player player) {
         if (!HasKitchenObject()) {
-            // There is no KitchenObject here
             if (player.HasKitchenObject()) {
-                // Player is carrying something
                 if (HasRecipeWithInput(player.GetKitchenObject().GetKitchenObjectSO())) {
-                    // Player carrying something that can be Fried
                     player.GetKitchenObject().SetKitchenObjectParent(this);
 
                     fryingRecipeSO = GetFryingRecipeSOWithInput(GetKitchenObject().GetKitchenObjectSO());
-
-                    state = State.Frying;
                     fryingTimer = 0f;
-
-                    OnStateChanged?.Invoke(this, new OnStateChangedEventArgs {
-                        state = state
-                    });
-
-                    OnProgressChanged?.Invoke(this, new IHasProgress.OnProgressChangedEventArgs {
-                        progressNormalized = fryingTimer / fryingRecipeSO.fryingTimerMax
-                    });
+                    BroadcastStateChange(State.Frying);
+                    photonView.RPC(nameof(SyncProgressRpc), RpcTarget.All, fryingTimer / fryingRecipeSO.fryingTimerMax);
                 }
-            } else {
-                // Player not carrying anything
             }
         } else {
-            // There is a KitchenObject here
             if (player.HasKitchenObject()) {
-                // Player is carrying something
                 if (player.GetKitchenObject().TryGetPlate(out PlateKitchenObject plateKitchenObject)) {
-                    // Player is holding a Plate
                     if (plateKitchenObject.TryAddIngredient(GetKitchenObject().GetKitchenObjectSO())) {
                         GetKitchenObject().DestroySelf();
-
-                        state = State.Idle;
-
-                        OnStateChanged?.Invoke(this, new OnStateChangedEventArgs {
-                            state = state
-                        });
-
-                        OnProgressChanged?.Invoke(this, new IHasProgress.OnProgressChangedEventArgs {
-                            progressNormalized = 0f
-                        });
+                        BroadcastStateChange(State.Idle);
+                        photonView.RPC(nameof(SyncProgressRpc), RpcTarget.All, 0f);
                     }
                 }
             } else {
-                // Player is not carrying anything
                 GetKitchenObject().SetKitchenObjectParent(player);
-
-                state = State.Idle;
-
-                OnStateChanged?.Invoke(this, new OnStateChangedEventArgs {
-                    state = state
-                });
-
-                OnProgressChanged?.Invoke(this, new IHasProgress.OnProgressChangedEventArgs {
-                    progressNormalized = 0f
-                });
+                BroadcastStateChange(State.Idle);
+                photonView.RPC(nameof(SyncProgressRpc), RpcTarget.All, 0f);
             }
         }
     }
 
-    private bool HasRecipeWithInput(KitchenObjectSO inputKitchenObjectSO) {
-        FryingRecipeSO fryingRecipeSO = GetFryingRecipeSOWithInput(inputKitchenObjectSO);
-        return fryingRecipeSO != null;
+    private void BroadcastStateChange(State newState) {
+        photonView.RPC(nameof(SyncStateRpc), RpcTarget.All, (int)newState);
     }
 
+    [PunRPC]
+    private void SyncStateRpc(int newState) {
+        state = (State)newState;
+        OnStateChanged?.Invoke(this, new OnStateChangedEventArgs { state = state });
+    }
 
-    private KitchenObjectSO GetOutputForInput(KitchenObjectSO inputKitchenObjectSO) {
-        FryingRecipeSO fryingRecipeSO = GetFryingRecipeSOWithInput(inputKitchenObjectSO);
-        if (fryingRecipeSO != null) {
-            return fryingRecipeSO.output;
-        } else {
-            return null;
-        }
+    [PunRPC]
+    private void SyncProgressRpc(float progressNormalized) {
+        OnProgressChanged?.Invoke(this, new IHasProgress.OnProgressChangedEventArgs {
+            progressNormalized = progressNormalized
+        });
+    }
+
+    private bool HasRecipeWithInput(KitchenObjectSO inputKitchenObjectSO) {
+        return GetFryingRecipeSOWithInput(inputKitchenObjectSO) != null;
     }
 
     private FryingRecipeSO GetFryingRecipeSOWithInput(KitchenObjectSO inputKitchenObjectSO) {

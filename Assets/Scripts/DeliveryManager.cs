@@ -1,9 +1,9 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
+using Photon.Pun;
 using UnityEngine;
 
-public class DeliveryManager : MonoBehaviour {
+public class DeliveryManager : MonoBehaviourPun {
 
 
     public event EventHandler OnRecipeSpawned;
@@ -27,66 +27,75 @@ public class DeliveryManager : MonoBehaviour {
 
     private void Awake() {
         Instance = this;
-
-
         waitingRecipeSOList = new List<RecipeSO>();
     }
 
     private void Update() {
+        if (!PhotonNetwork.IsMasterClient) return;
+        if (KitchenGameManager.Instance == null) return;
+
         spawnRecipeTimer -= Time.deltaTime;
         if (spawnRecipeTimer <= 0f) {
             spawnRecipeTimer = spawnRecipeTimerMax;
 
             if (KitchenGameManager.Instance.IsGamePlaying() && waitingRecipeSOList.Count < waitingRecipesMax) {
-                RecipeSO waitingRecipeSO = recipeListSO.recipeSOList[UnityEngine.Random.Range(0, recipeListSO.recipeSOList.Count)];
-
-                waitingRecipeSOList.Add(waitingRecipeSO);
-
-                OnRecipeSpawned?.Invoke(this, EventArgs.Empty);
+                int recipeIndex = UnityEngine.Random.Range(0, recipeListSO.recipeSOList.Count);
+                photonView.RPC(nameof(SpawnRecipeRpc), RpcTarget.All, recipeIndex);
             }
         }
     }
 
+    [PunRPC]
+    private void SpawnRecipeRpc(int recipeIndex) {
+        if (recipeListSO == null) return;
+        if (recipeIndex < 0 || recipeIndex >= recipeListSO.recipeSOList.Count) return;
+
+        waitingRecipeSOList.Add(recipeListSO.recipeSOList[recipeIndex]);
+        OnRecipeSpawned?.Invoke(this, EventArgs.Empty);
+    }
+
     public void DeliverRecipe(PlateKitchenObject plateKitchenObject) {
+        if (!PhotonNetwork.IsMasterClient) return;
+
         for (int i = 0; i < waitingRecipeSOList.Count; i++) {
             RecipeSO waitingRecipeSO = waitingRecipeSOList[i];
 
             if (waitingRecipeSO.kitchenObjectSOList.Count == plateKitchenObject.GetKitchenObjectSOList().Count) {
-                // Has the same number of ingredients
                 bool plateContentsMatchesRecipe = true;
                 foreach (KitchenObjectSO recipeKitchenObjectSO in waitingRecipeSO.kitchenObjectSOList) {
-                    // Cycling through all ingredients in the Recipe
                     bool ingredientFound = false;
                     foreach (KitchenObjectSO plateKitchenObjectSO in plateKitchenObject.GetKitchenObjectSOList()) {
-                        // Cycling through all ingredients in the Plate
                         if (plateKitchenObjectSO == recipeKitchenObjectSO) {
-                            // Ingredient matches!
                             ingredientFound = true;
                             break;
                         }
                     }
                     if (!ingredientFound) {
-                        // This Recipe ingredient was not found on the Plate
                         plateContentsMatchesRecipe = false;
                     }
                 }
 
                 if (plateContentsMatchesRecipe) {
-                    // Player delivered the correct recipe!
-
-                    successfulRecipesAmount++;
-
-                    waitingRecipeSOList.RemoveAt(i);
-
-                    OnRecipeCompleted?.Invoke(this, EventArgs.Empty);
-                    OnRecipeSuccess?.Invoke(this, EventArgs.Empty);
+                    photonView.RPC(nameof(RecipeSuccessRpc), RpcTarget.All, i);
                     return;
                 }
             }
         }
 
-        // No matches found!
-        // Player did not deliver a correct recipe
+        photonView.RPC(nameof(RecipeFailedRpc), RpcTarget.All);
+    }
+
+    [PunRPC]
+    private void RecipeSuccessRpc(int recipeIndex) {
+        if (recipeIndex < 0 || recipeIndex >= waitingRecipeSOList.Count) return;
+        successfulRecipesAmount++;
+        waitingRecipeSOList.RemoveAt(recipeIndex);
+        OnRecipeCompleted?.Invoke(this, EventArgs.Empty);
+        OnRecipeSuccess?.Invoke(this, EventArgs.Empty);
+    }
+
+    [PunRPC]
+    private void RecipeFailedRpc() {
         OnRecipeFailed?.Invoke(this, EventArgs.Empty);
     }
 

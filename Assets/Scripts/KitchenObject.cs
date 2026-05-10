@@ -1,8 +1,7 @@
-using System.Collections;
-using System.Collections.Generic;
+using Photon.Pun;
 using UnityEngine;
 
-public class KitchenObject : MonoBehaviour {
+public class KitchenObject : MonoBehaviourPun, IPunInstantiateMagicCallback {
 
 
     [SerializeField] private KitchenObjectSO kitchenObjectSO;
@@ -15,20 +14,52 @@ public class KitchenObject : MonoBehaviour {
         return kitchenObjectSO;
     }
 
-    public void SetKitchenObjectParent(IKitchenObjectParent kitchenObjectParent) {
+    public void OnPhotonInstantiate(PhotonMessageInfo info) {
+        object[] data = info.photonView.InstantiationData;
+        if (data == null || data.Length == 0) return;
+
+        int parentViewId = (int)data[0];
+        SetKitchenObjectParentLocal(parentViewId);
+    }
+
+    public void SetKitchenObjectParent(IKitchenObjectParent newParent) {
+        if (!PhotonNetwork.IsMasterClient) {
+            Debug.LogWarning("SetKitchenObjectParent called from non-master client; ignoring.");
+            return;
+        }
+        photonView.RPC(nameof(SetKitchenObjectParentRpc), RpcTarget.All, newParent.GetPhotonView().ViewID);
+    }
+
+    [PunRPC]
+    private void SetKitchenObjectParentRpc(int parentViewId) {
+        SetKitchenObjectParentLocal(parentViewId);
+    }
+
+    private void SetKitchenObjectParentLocal(int parentViewId) {
+        PhotonView parentPv = PhotonView.Find(parentViewId);
+        if (parentPv == null) {
+            Debug.LogWarning($"KitchenObject parent view {parentViewId} not found");
+            return;
+        }
+        IKitchenObjectParent newParent = parentPv.GetComponent<IKitchenObjectParent>();
+        if (newParent == null) {
+            Debug.LogWarning("Parent PhotonView has no IKitchenObjectParent component");
+            return;
+        }
+
         if (this.kitchenObjectParent != null) {
             this.kitchenObjectParent.ClearKitchenObject();
         }
 
-        this.kitchenObjectParent = kitchenObjectParent;
+        this.kitchenObjectParent = newParent;
 
-        if (kitchenObjectParent.HasKitchenObject()) {
+        if (newParent.HasKitchenObject()) {
             Debug.LogError("IKitchenObjectParent already has a KitchenObject!");
         }
 
-        kitchenObjectParent.SetKitchenObject(this);
+        newParent.SetKitchenObject(this);
 
-        transform.parent = kitchenObjectParent.GetKitchenObjectFollowTransform();
+        transform.parent = newParent.GetKitchenObjectFollowTransform();
         transform.localPosition = Vector3.zero;
     }
 
@@ -37,9 +68,11 @@ public class KitchenObject : MonoBehaviour {
     }
 
     public void DestroySelf() {
-        kitchenObjectParent.ClearKitchenObject();
-
-        Destroy(gameObject);
+        if (!PhotonNetwork.IsMasterClient) return;
+        if (kitchenObjectParent != null) {
+            kitchenObjectParent.ClearKitchenObject();
+        }
+        PhotonNetwork.Destroy(gameObject);
     }
 
     public bool TryGetPlate(out PlateKitchenObject plateKitchenObject) {
@@ -53,15 +86,8 @@ public class KitchenObject : MonoBehaviour {
     }
 
 
-
     public static KitchenObject SpawnKitchenObject(KitchenObjectSO kitchenObjectSO, IKitchenObjectParent kitchenObjectParent) {
-        Transform kitchenObjectTransform = Instantiate(kitchenObjectSO.prefab);
-
-        KitchenObject kitchenObject = kitchenObjectTransform.GetComponent<KitchenObject>();
-        
-        kitchenObject.SetKitchenObjectParent(kitchenObjectParent);
-
-        return kitchenObject;
+        return KitchenGameMultiplayer.Instance.SpawnKitchenObject(kitchenObjectSO, kitchenObjectParent);
     }
 
 }

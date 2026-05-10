@@ -1,13 +1,11 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
+using Photon.Pun;
 using UnityEngine;
 
-public class KitchenGameManager : MonoBehaviour {
+public class KitchenGameManager : MonoBehaviourPun {
 
 
     public static KitchenGameManager Instance { get; private set; }
-
 
 
     public event EventHandler OnStateChanged;
@@ -23,28 +21,45 @@ public class KitchenGameManager : MonoBehaviour {
     }
 
 
+    private const float COUNTDOWN_DURATION = 3f;
+    private const float GAME_PLAYING_DURATION = 30f;
+
+
     private State state;
-    private float countdownToStartTimer = 3f;
-    private float gamePlayingTimer;
-    private float gamePlayingTimerMax = 30f;
-    private bool isGamePaused = false;
+    private double stateStartedTime;
+    private bool isGamePaused;
 
 
     private void Awake() {
         Instance = this;
-
         state = State.WaitingToStart;
     }
 
     private void Start() {
-        GameInput.Instance.OnPauseAction += GameInput_OnPauseAction;
-        GameInput.Instance.OnInteractAction += GameInput_OnInteractAction;
+        if (GameInput.Instance != null) {
+            GameInput.Instance.OnPauseAction += GameInput_OnPauseAction;
+            GameInput.Instance.OnInteractAction += GameInput_OnInteractAction;
+        }
+    }
+
+    private void OnDestroy() {
+        if (GameInput.Instance != null) {
+            GameInput.Instance.OnPauseAction -= GameInput_OnPauseAction;
+            GameInput.Instance.OnInteractAction -= GameInput_OnInteractAction;
+        }
     }
 
     private void GameInput_OnInteractAction(object sender, EventArgs e) {
         if (state == State.WaitingToStart) {
-            state = State.CountdownToStart;
-            OnStateChanged?.Invoke(this, EventArgs.Empty);
+            photonView.RPC(nameof(RequestStartGameRpc), RpcTarget.MasterClient);
+        }
+    }
+
+    [PunRPC]
+    private void RequestStartGameRpc() {
+        if (!PhotonNetwork.IsMasterClient) return;
+        if (state == State.WaitingToStart) {
+            BroadcastSetState(State.CountdownToStart);
         }
     }
 
@@ -53,27 +68,35 @@ public class KitchenGameManager : MonoBehaviour {
     }
 
     private void Update() {
+        if (!PhotonNetwork.IsMasterClient) return;
+
         switch (state) {
             case State.WaitingToStart:
                 break;
             case State.CountdownToStart:
-                countdownToStartTimer -= Time.deltaTime;
-                if (countdownToStartTimer < 0f) {
-                    state = State.GamePlaying;
-                    gamePlayingTimer = gamePlayingTimerMax;
-                    OnStateChanged?.Invoke(this, EventArgs.Empty);
+                if (PhotonNetwork.Time - stateStartedTime > COUNTDOWN_DURATION) {
+                    BroadcastSetState(State.GamePlaying);
                 }
                 break;
             case State.GamePlaying:
-                gamePlayingTimer -= Time.deltaTime;
-                if (gamePlayingTimer < 0f) {
-                    state = State.GameOver;
-                    OnStateChanged?.Invoke(this, EventArgs.Empty);
+                if (PhotonNetwork.Time - stateStartedTime > GAME_PLAYING_DURATION) {
+                    BroadcastSetState(State.GameOver);
                 }
                 break;
             case State.GameOver:
                 break;
         }
+    }
+
+    private void BroadcastSetState(State newState) {
+        photonView.RPC(nameof(SetStateRpc), RpcTarget.All, (int)newState, PhotonNetwork.Time);
+    }
+
+    [PunRPC]
+    private void SetStateRpc(int newState, double startedTime) {
+        state = (State)newState;
+        stateStartedTime = startedTime;
+        OnStateChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public bool IsGamePlaying() {
@@ -85,7 +108,8 @@ public class KitchenGameManager : MonoBehaviour {
     }
 
     public float GetCountdownToStartTimer() {
-        return countdownToStartTimer;
+        if (state != State.CountdownToStart) return 0f;
+        return Mathf.Max(0f, (float)(COUNTDOWN_DURATION - (PhotonNetwork.Time - stateStartedTime)));
     }
 
     public bool IsGameOver() {
@@ -93,18 +117,19 @@ public class KitchenGameManager : MonoBehaviour {
     }
 
     public float GetGamePlayingTimerNormalized() {
-        return 1 - (gamePlayingTimer / gamePlayingTimerMax);
+        if (state != State.GamePlaying) {
+            return state == State.GameOver ? 1f : 0f;
+        }
+        return Mathf.Clamp01((float)((PhotonNetwork.Time - stateStartedTime) / GAME_PLAYING_DURATION));
     }
 
     public void TogglePauseGame() {
         isGamePaused = !isGamePaused;
         if (isGamePaused) {
             Time.timeScale = 0f;
-
             OnGamePaused?.Invoke(this, EventArgs.Empty);
         } else {
             Time.timeScale = 1f;
-
             OnGameUnpaused?.Invoke(this, EventArgs.Empty);
         }
     }

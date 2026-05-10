@@ -1,7 +1,5 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+using Photon.Pun;
 
 public class TrashCounter : BaseCounter {
 
@@ -13,13 +11,16 @@ public class TrashCounter : BaseCounter {
     }
 
 
-
-    public override void Interact(Player player) {
+    protected override void InteractMaster(Player player) {
         if (player.HasKitchenObject()) {
             player.GetKitchenObject().DestroySelf();
-
-            OnAnyObjectTrashed?.Invoke(this, EventArgs.Empty);
+            photonView.RPC(nameof(TrashedRpc), RpcTarget.All);
         }
+    }
+
+    [PunRPC]
+    private void TrashedRpc() {
+        OnAnyObjectTrashed?.Invoke(this, EventArgs.Empty);
     }
 
 }

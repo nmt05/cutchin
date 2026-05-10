@@ -1,6 +1,5 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
+using Photon.Pun;
 using UnityEngine;
 
 public class PlatesCounter : BaseCounter {
@@ -20,28 +19,38 @@ public class PlatesCounter : BaseCounter {
 
 
     private void Update() {
+        if (!PhotonNetwork.IsMasterClient) return;
+        if (KitchenGameManager.Instance == null) return;
+
         spawnPlateTimer += Time.deltaTime;
         if (spawnPlateTimer > spawnPlateTimerMax) {
             spawnPlateTimer = 0f;
 
             if (KitchenGameManager.Instance.IsGamePlaying() && platesSpawnedAmount < platesSpawnedAmountMax) {
                 platesSpawnedAmount++;
-
-                OnPlateSpawned?.Invoke(this, EventArgs.Empty);
+                photonView.RPC(nameof(PlateSpawnedRpc), RpcTarget.All);
             }
         }
     }
 
-    public override void Interact(Player player) {
+    [PunRPC]
+    private void PlateSpawnedRpc() {
+        OnPlateSpawned?.Invoke(this, EventArgs.Empty);
+    }
+
+    [PunRPC]
+    private void PlateRemovedRpc() {
+        OnPlateRemoved?.Invoke(this, EventArgs.Empty);
+    }
+
+    protected override void InteractMaster(Player player) {
         if (!player.HasKitchenObject()) {
-            // Player is empty handed
             if (platesSpawnedAmount > 0) {
-                // There's at least one plate here
                 platesSpawnedAmount--;
 
                 KitchenObject.SpawnKitchenObject(plateKitchenObjectSO, player);
 
-                OnPlateRemoved?.Invoke(this, EventArgs.Empty);
+                photonView.RPC(nameof(PlateRemovedRpc), RpcTarget.All);
             }
         }
     }
