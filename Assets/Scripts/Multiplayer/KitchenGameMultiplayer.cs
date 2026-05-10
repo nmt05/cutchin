@@ -16,6 +16,10 @@ public class KitchenGameMultiplayer : MonoBehaviourPunCallbacks {
     [SerializeField] private GameObject playerPrefab;
     [SerializeField] private Transform[] playerSpawnPoints;
 
+    [Header("Mouse / Buff (assign custom prefabs to override placeholders)")]
+    [SerializeField] private GameObject mousePrefab;
+    [SerializeField] private GameObject speedBuffPrefab;
+
     private GameObject mousePrefabRuntime;
     private GameObject speedBuffPrefabRuntime;
 
@@ -26,8 +30,12 @@ public class KitchenGameMultiplayer : MonoBehaviourPunCallbacks {
     }
 
     private void EnsurePlaceholderPrefabs() {
-        if (mousePrefabRuntime == null) mousePrefabRuntime = BuildPlaceholderPrefab(MOUSE_PREFAB_NAME, Color.red, addMouse: true);
-        if (speedBuffPrefabRuntime == null) speedBuffPrefabRuntime = BuildPlaceholderPrefab(SPEED_BUFF_PREFAB_NAME, Color.green, addMouse: false);
+        if (mousePrefab == null) {
+            if (mousePrefabRuntime == null) mousePrefabRuntime = BuildPlaceholderPrefab(MOUSE_PREFAB_NAME, Color.red, addMouse: true);
+        }
+        if (speedBuffPrefab == null) {
+            if (speedBuffPrefabRuntime == null) speedBuffPrefabRuntime = BuildPlaceholderPrefab(SPEED_BUFF_PREFAB_NAME, Color.green, addMouse: false);
+        }
     }
 
     private GameObject BuildPlaceholderPrefab(string name, Color color, bool addMouse) {
@@ -102,11 +110,13 @@ public class KitchenGameMultiplayer : MonoBehaviourPunCallbacks {
             defaultPool.ResourceCache.Add(playerPrefab.name, playerPrefab);
         }
 
-        if (mousePrefabRuntime != null && !defaultPool.ResourceCache.ContainsKey(MOUSE_PREFAB_NAME)) {
-            defaultPool.ResourceCache.Add(MOUSE_PREFAB_NAME, mousePrefabRuntime);
+        GameObject mouseToRegister = mousePrefab != null ? mousePrefab : mousePrefabRuntime;
+        if (mouseToRegister != null && !defaultPool.ResourceCache.ContainsKey(MOUSE_PREFAB_NAME)) {
+            defaultPool.ResourceCache.Add(MOUSE_PREFAB_NAME, mouseToRegister);
         }
-        if (speedBuffPrefabRuntime != null && !defaultPool.ResourceCache.ContainsKey(SPEED_BUFF_PREFAB_NAME)) {
-            defaultPool.ResourceCache.Add(SPEED_BUFF_PREFAB_NAME, speedBuffPrefabRuntime);
+        GameObject buffToRegister = speedBuffPrefab != null ? speedBuffPrefab : speedBuffPrefabRuntime;
+        if (buffToRegister != null && !defaultPool.ResourceCache.ContainsKey(SPEED_BUFF_PREFAB_NAME)) {
+            defaultPool.ResourceCache.Add(SPEED_BUFF_PREFAB_NAME, buffToRegister);
         }
 
         if (kitchenObjectListSO == null) return;
