@@ -15,6 +15,7 @@ public class MainMenuUI : MonoBehaviour {
 
 
     private void Awake() {
+        SetButtonLabel(playButton, "Multiplayer");
         playButton.onClick.AddListener(StartQuickMatch);
 
         if (singlePlayerButton == null) {
@@ -23,6 +24,7 @@ public class MainMenuUI : MonoBehaviour {
         }
         singlePlayerButton.onClick.AddListener(StartSinglePlayer);
 
+        PlaceQuitBesideSinglePlayer();
         quitButton.onClick.AddListener(QuitGame);
 
         if (statusPanel != null) statusPanel.SetActive(false);
@@ -30,17 +32,38 @@ public class MainMenuUI : MonoBehaviour {
         Time.timeScale = 1f;
     }
 
+    private void PlaceQuitBesideSinglePlayer() {
+        if (singlePlayerButton == null || quitButton == null) return;
+        RectTransform spRT = singlePlayerButton.transform as RectTransform;
+        RectTransform qRT = quitButton.transform as RectTransform;
+        if (spRT == null || qRT == null) return;
+
+        UnityEngine.UI.LayoutElement le = quitButton.gameObject.GetComponent<UnityEngine.UI.LayoutElement>();
+        if (le == null) le = quitButton.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
+        le.ignoreLayout = true;
+
+        Vector2 spSize = spRT.rect.size;
+        Vector2 spPos = spRT.anchoredPosition;
+
+        qRT.pivot = spRT.pivot;
+        qRT.anchorMin = spRT.anchorMin;
+        qRT.anchorMax = spRT.anchorMax;
+        qRT.sizeDelta = new Vector2(spSize.x * 0.5f, spSize.y * 0.7f);
+        qRT.anchoredPosition = new Vector2(spPos.x + spSize.x * 0.6f, spPos.y);
+    }
+
+    private static void SetButtonLabel(Button button, string label) {
+        if (button == null) return;
+        TMP_Text tmp = button.GetComponentInChildren<TMP_Text>(true);
+        if (tmp != null) { tmp.text = label; return; }
+        UnityEngine.UI.Text legacy = button.GetComponentInChildren<UnityEngine.UI.Text>(true);
+        if (legacy != null) legacy.text = label;
+    }
+
     private static Button CloneButton(Button source, string newName, string newLabel) {
         Button copy = Instantiate(source, source.transform.parent);
         copy.name = newName;
-
-        TMP_Text label = copy.GetComponentInChildren<TMP_Text>(true);
-        if (label != null) label.text = newLabel;
-        else {
-            UnityEngine.UI.Text legacy = copy.GetComponentInChildren<UnityEngine.UI.Text>(true);
-            if (legacy != null) legacy.text = newLabel;
-        }
-
+        SetButtonLabel(copy, newLabel);
         copy.onClick.RemoveAllListeners();
         return copy;
     }
