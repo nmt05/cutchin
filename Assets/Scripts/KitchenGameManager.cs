@@ -11,6 +11,7 @@ public class KitchenGameManager : MonoBehaviourPun {
     public event EventHandler OnStateChanged;
     public event EventHandler OnGamePaused;
     public event EventHandler OnGameUnpaused;
+    public event EventHandler OnTimeFreezeToggled;
 
 
     private enum State {
@@ -28,6 +29,11 @@ public class KitchenGameManager : MonoBehaviourPun {
     private State state;
     private double stateStartedTime;
     private bool isGamePaused;
+
+    // Cheat: time freeze
+    private bool isTimeFrozen;
+    private double freezeStartedTime;
+    private double totalFrozenTime;
 
 
     private void Awake() {
@@ -68,6 +74,11 @@ public class KitchenGameManager : MonoBehaviourPun {
     }
 
     private void Update() {
+        // Cheat input — any client; relays to master
+        if (Input.GetKeyDown(KeyCode.P) && PhotonNetwork.IsConnected && PhotonNetwork.InRoom) {
+            photonView.RPC(nameof(RequestToggleFreezeRpc), RpcTarget.MasterClient);
+        }
+
         if (!PhotonNetwork.IsMasterClient) return;
 
         switch (state) {
@@ -79,13 +90,48 @@ public class KitchenGameManager : MonoBehaviourPun {
                 }
                 break;
             case State.GamePlaying:
-                if (PhotonNetwork.Time - stateStartedTime > GAME_PLAYING_DURATION) {
+                if (GetGamePlayingElapsed() > GAME_PLAYING_DURATION) {
                     BroadcastSetState(State.GameOver);
                 }
                 break;
             case State.GameOver:
                 break;
         }
+    }
+
+    private double GetGamePlayingElapsed() {
+        double elapsed = PhotonNetwork.Time - stateStartedTime - totalFrozenTime;
+        if (isTimeFrozen) {
+            elapsed -= (PhotonNetwork.Time - freezeStartedTime);
+        }
+        return elapsed;
+    }
+
+    [PunRPC]
+    public void RequestToggleFreezeRpc() {
+        if (!PhotonNetwork.IsMasterClient) return;
+        if (state != State.GamePlaying) return;
+
+        if (isTimeFrozen) {
+            // unfreezing: accumulate frozen time
+            double accumulated = totalFrozenTime + (PhotonNetwork.Time - freezeStartedTime);
+            photonView.RPC(nameof(SetFreezeRpc), RpcTarget.All, false, accumulated, 0.0);
+        } else {
+            photonView.RPC(nameof(SetFreezeRpc), RpcTarget.All, true, totalFrozenTime, PhotonNetwork.Time);
+        }
+    }
+
+    [PunRPC]
+    public void SetFreezeRpc(bool frozen, double totalFrozen, double freezeStarted) {
+        isTimeFrozen = frozen;
+        totalFrozenTime = totalFrozen;
+        freezeStartedTime = freezeStarted;
+        Debug.Log($"[KitchenGameManager] Time freeze: {frozen}");
+        OnTimeFreezeToggled?.Invoke(this, EventArgs.Empty);
+    }
+
+    public bool IsTimeFrozen() {
+        return isTimeFrozen;
     }
 
     private void BroadcastSetState(State newState) {
@@ -120,7 +166,7 @@ public class KitchenGameManager : MonoBehaviourPun {
         if (state != State.GamePlaying) {
             return state == State.GameOver ? 1f : 0f;
         }
-        return Mathf.Clamp01((float)((PhotonNetwork.Time - stateStartedTime) / GAME_PLAYING_DURATION));
+        return Mathf.Clamp01((float)(GetGamePlayingElapsed() / GAME_PLAYING_DURATION));
     }
 
     public void TogglePauseGame() {
