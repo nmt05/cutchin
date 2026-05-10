@@ -45,9 +45,19 @@ public class MainMenuUI : MonoBehaviour {
         return copy;
     }
 
-    // Places mid directly below top by its own height + padding,
-    // and pushes bottom down by the same shift to make room.
+    // If parent has a LayoutGroup, only set sibling index (layout positions automatically).
+    // Otherwise, manually shift positions vertically.
     private static void InsertBetween(Button mid, Button top, Button bottom) {
+        if (top == null || bottom == null || mid == null) return;
+
+        Transform parent = top.transform.parent;
+        bool hasLayoutGroup = parent != null && parent.GetComponent<UnityEngine.UI.LayoutGroup>() != null;
+
+        if (hasLayoutGroup) {
+            mid.transform.SetSiblingIndex(top.transform.GetSiblingIndex() + 1);
+            return;
+        }
+
         RectTransform topRT = top.transform as RectTransform;
         RectTransform midRT = mid.transform as RectTransform;
         RectTransform botRT = bottom.transform as RectTransform;
