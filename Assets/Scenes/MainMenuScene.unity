@@ -1549,6 +1549,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playButton: {fileID: 777081886}
+  singlePlayerButton: {fileID: 0}
   quitButton: {fileID: 559943305}
   statusPanel: {fileID: 0}
   statusText: {fileID: 0}

@@ -6382,6 +6382,10 @@ MonoBehaviour:
   playerSpawnPoints:
   - {fileID: 1545136193}
   - {fileID: 1766978763}
+  mousePrefab: {fileID: 1714178666054484221, guid: e49e5c3819114dd45ba7bb64ffaf7fb2,
+    type: 3}
+  speedBuffPrefab: {fileID: 193839803973928448, guid: dc33f650070a5124ca43301888875041,
+    type: 3}
 --- !u!4 &1037554852
 Transform:
   m_ObjectHideFlags: 0
@@ -13581,7 +13585,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1787411511}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.74, y: 0.98150194, z: 2.57}
+  m_LocalPosition: {x: -4.74, y: 0.98150194, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

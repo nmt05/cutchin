@@ -8,8 +8,33 @@ public class Mouse : MonoBehaviourPun, IPunObservable {
     private Vector3 networkPosition;
 
 
+    private void Awake() {
+        EnsureCountersLayer(transform);
+        EnsureSolidCollider();
+    }
+
     private void Start() {
         networkPosition = transform.position;
+    }
+
+    private static void EnsureCountersLayer(Transform t) {
+        int layer = LayerMask.NameToLayer("Counters");
+        if (layer < 0) return;
+        t.gameObject.layer = layer;
+        for (int i = 0; i < t.childCount; i++) {
+            EnsureCountersLayer(t.GetChild(i));
+        }
+    }
+
+    private void EnsureSolidCollider() {
+        Collider col = GetComponentInChildren<Collider>();
+        if (col == null) {
+            BoxCollider bc = gameObject.AddComponent<BoxCollider>();
+            bc.size = new Vector3(0.6f, 0.5f, 0.6f);
+            bc.center = new Vector3(0f, 0.25f, 0f);
+            col = bc;
+        }
+        if (col.isTrigger) col.isTrigger = false;
     }
 
     private void Update() {
