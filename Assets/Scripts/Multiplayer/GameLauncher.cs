@@ -34,6 +34,7 @@ public class GameLauncher : MonoBehaviourPunCallbacks {
 
     public void QuickMatch() {
         Debug.Log($"[GameLauncher] QuickMatch called. IsConnected={PhotonNetwork.IsConnected} InLobby={PhotonNetwork.InLobby}");
+        PhotonNetwork.OfflineMode = false;
         isAttemptingQuickMatch = true;
         if (!PhotonNetwork.IsConnected) {
             OnConnecting?.Invoke(this, EventArgs.Empty);
@@ -45,6 +46,17 @@ public class GameLauncher : MonoBehaviourPunCallbacks {
         } else {
             PhotonNetwork.JoinLobby();
         }
+    }
+
+    public void StartSinglePlayer() {
+        Debug.Log("[GameLauncher] StartSinglePlayer called");
+        isAttemptingQuickMatch = false;
+        PhotonNetwork.OfflineMode = true;
+        PhotonNetwork.CreateRoom(null, new RoomOptions {
+            MaxPlayers = 1,
+            IsVisible = false,
+            IsOpen = true,
+        });
     }
 
     public void LeaveRoom() {
@@ -93,7 +105,7 @@ public class GameLauncher : MonoBehaviourPunCallbacks {
     private void TryStartGameIfRoomFull() {
         if (!PhotonNetwork.IsMasterClient) return;
         if (PhotonNetwork.CurrentRoom == null) return;
-        if (PhotonNetwork.CurrentRoom.PlayerCount < KitchenGameMultiplayer.MAX_PLAYER_AMOUNT) return;
+        if (PhotonNetwork.CurrentRoom.PlayerCount < PhotonNetwork.CurrentRoom.MaxPlayers) return;
 
         PhotonNetwork.CurrentRoom.IsOpen = false;
         PhotonNetwork.CurrentRoom.IsVisible = false;

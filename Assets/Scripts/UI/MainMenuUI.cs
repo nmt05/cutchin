@@ -8,6 +8,7 @@ public class MainMenuUI : MonoBehaviour {
 
 
     [SerializeField] private Button playButton;
+    [SerializeField] private Button singlePlayerButton;
     [SerializeField] private Button quitButton;
     [SerializeField] private GameObject statusPanel;
     [SerializeField] private TMP_Text statusText;
@@ -15,11 +16,24 @@ public class MainMenuUI : MonoBehaviour {
 
     private void Awake() {
         playButton.onClick.AddListener(StartQuickMatch);
+        if (singlePlayerButton != null) singlePlayerButton.onClick.AddListener(StartSinglePlayer);
         quitButton.onClick.AddListener(QuitGame);
 
         if (statusPanel != null) statusPanel.SetActive(false);
 
         Time.timeScale = 1f;
+    }
+
+    private void StartSinglePlayer() {
+        Debug.Log("[MainMenu] Single Player clicked");
+        if (GameLauncher.Instance == null) {
+            SetStatus("GameLauncher missing in scene");
+            return;
+        }
+        playButton.interactable = false;
+        if (singlePlayerButton != null) singlePlayerButton.interactable = false;
+        GameLauncher.Instance.StartSinglePlayer();
+        SceneManager.LoadScene("LoadingScene");
     }
 
     private static void QuitGame() {
