@@ -102,6 +102,18 @@ public class Player : MonoBehaviourPun, IKitchenObjectParent {
         }
     }
 
+    private static bool IsBlockedByMouse(Vector3 candidatePos) {
+        const float MOUSE_BLOCK_RADIUS = 0.7f;
+        Mouse[] mice = UnityEngine.Object.FindObjectsOfType<Mouse>();
+        foreach (Mouse m in mice) {
+            if (m == null) continue;
+            Vector3 mp = m.transform.position;
+            mp.y = candidatePos.y;
+            if (Vector3.Distance(candidatePos, mp) < MOUSE_BLOCK_RADIUS) return true;
+        }
+        return false;
+    }
+
     public void GiveSpeedBuff(float duration, float multiplier) {
         if (!PhotonNetwork.IsMasterClient) return;
         photonView.RPC(nameof(ApplySpeedBuffRpc), RpcTarget.All, duration, multiplier);
@@ -164,6 +176,10 @@ public class Player : MonoBehaviourPun, IKitchenObjectParent {
                     moveDir = moveDirZ;
                 }
             }
+        }
+
+        if (canMove && IsBlockedByMouse(transform.position + moveDir * moveDistance)) {
+            canMove = false;
         }
 
         if (canMove) {
