@@ -55,6 +55,8 @@ MonoBehaviour:
   - SyncProgressRpc
   - SyncStateRpc
   - TrashedRpc
+  - RequestToggleFreezeRpc
+  - SetFreezeRpc
   DisableAutoOpenWizard: 1
   ShowSettings: 0
   DevRegionSetOnce: 0
