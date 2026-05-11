@@ -95,22 +95,39 @@ public class Player : MonoBehaviourPun, IKitchenObjectParent {
         Mouse[] mice = UnityEngine.Object.FindObjectsOfType<Mouse>();
         foreach (Mouse m in mice) {
             if (m == null) continue;
-            float dist = Vector3.Distance(transform.position, m.transform.position);
-            if (dist <= MOUSE_KILL_RADIUS) {
+            if (Vector3.Distance(transform.position, m.transform.position) <= MOUSE_KILL_RADIUS) {
                 m.photonView.RPC("KillRpc", RpcTarget.MasterClient);
+            }
+        }
+
+        Spider[] spiders = UnityEngine.Object.FindObjectsOfType<Spider>();
+        foreach (Spider s in spiders) {
+            if (s == null) continue;
+            if (Vector3.Distance(transform.position, s.transform.position) <= MOUSE_KILL_RADIUS) {
+                s.photonView.RPC("KillRpc", RpcTarget.MasterClient);
             }
         }
     }
 
     private static bool IsBlockedByMouse(Vector3 candidatePos) {
-        const float MOUSE_BLOCK_RADIUS = 0.7f;
+        const float ENEMY_BLOCK_RADIUS = 0.7f;
+
         Mouse[] mice = UnityEngine.Object.FindObjectsOfType<Mouse>();
         foreach (Mouse m in mice) {
             if (m == null) continue;
             Vector3 mp = m.transform.position;
             mp.y = candidatePos.y;
-            if (Vector3.Distance(candidatePos, mp) < MOUSE_BLOCK_RADIUS) return true;
+            if (Vector3.Distance(candidatePos, mp) < ENEMY_BLOCK_RADIUS) return true;
         }
+
+        Spider[] spiders = UnityEngine.Object.FindObjectsOfType<Spider>();
+        foreach (Spider s in spiders) {
+            if (s == null) continue;
+            Vector3 sp = s.transform.position;
+            sp.y = candidatePos.y;
+            if (Vector3.Distance(candidatePos, sp) < ENEMY_BLOCK_RADIUS) return true;
+        }
+
         return false;
     }
 

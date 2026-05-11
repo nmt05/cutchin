@@ -10,17 +10,20 @@ public class KitchenGameMultiplayer : MonoBehaviourPunCallbacks {
     public static KitchenGameMultiplayer Instance { get; private set; }
 
     public const string MOUSE_PREFAB_NAME = "MousePrefab";
+    public const string SPIDER_PREFAB_NAME = "SpiderPrefab";
     public const string SPEED_BUFF_PREFAB_NAME = "SpeedBuffPrefab";
 
     [SerializeField] private KitchenObjectListSO kitchenObjectListSO;
     [SerializeField] private GameObject playerPrefab;
     [SerializeField] private Transform[] playerSpawnPoints;
 
-    [Header("Mouse / Buff (assign custom prefabs to override placeholders)")]
+    [Header("Mouse / Spider / Buff (assign custom prefabs to override placeholders)")]
     [SerializeField] private GameObject mousePrefab;
+    [SerializeField] private GameObject spiderPrefab;
     [SerializeField] private GameObject speedBuffPrefab;
 
     private GameObject mousePrefabRuntime;
+    private GameObject spiderPrefabRuntime;
     private GameObject speedBuffPrefabRuntime;
 
     private void Awake() {
@@ -29,19 +32,24 @@ public class KitchenGameMultiplayer : MonoBehaviourPunCallbacks {
         RegisterPrefabsWithDefaultPool();
     }
 
+    private enum PlaceholderType { Mouse, Spider, SpeedBuff }
+
     private void EnsurePlaceholderPrefabs() {
         if (mousePrefab == null) {
-            if (mousePrefabRuntime == null) mousePrefabRuntime = BuildPlaceholderPrefab(MOUSE_PREFAB_NAME, Color.red, addMouse: true);
+            if (mousePrefabRuntime == null) mousePrefabRuntime = BuildPlaceholderPrefab(MOUSE_PREFAB_NAME, Color.red, PlaceholderType.Mouse);
+        }
+        if (spiderPrefab == null) {
+            if (spiderPrefabRuntime == null) spiderPrefabRuntime = BuildPlaceholderPrefab(SPIDER_PREFAB_NAME, new Color(0.4f, 0.1f, 0.5f), PlaceholderType.Spider);
         }
         if (speedBuffPrefab == null) {
-            if (speedBuffPrefabRuntime == null) speedBuffPrefabRuntime = BuildPlaceholderPrefab(SPEED_BUFF_PREFAB_NAME, Color.green, addMouse: false);
+            if (speedBuffPrefabRuntime == null) speedBuffPrefabRuntime = BuildPlaceholderPrefab(SPEED_BUFF_PREFAB_NAME, Color.green, PlaceholderType.SpeedBuff);
         }
     }
 
-    private GameObject BuildPlaceholderPrefab(string name, Color color, bool addMouse) {
+    private GameObject BuildPlaceholderPrefab(string name, Color color, PlaceholderType type) {
         GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
         go.name = name;
-        go.transform.localScale = addMouse ? new Vector3(0.4f, 0.4f, 0.4f) : new Vector3(0.3f, 0.3f, 0.3f);
+        go.transform.localScale = type == PlaceholderType.SpeedBuff ? new Vector3(0.3f, 0.3f, 0.3f) : new Vector3(0.4f, 0.4f, 0.4f);
 
         Renderer r = go.GetComponent<Renderer>();
         Material mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
@@ -51,14 +59,13 @@ public class KitchenGameMultiplayer : MonoBehaviourPunCallbacks {
         mat.color = color;
         r.material = mat;
 
-        if (addMouse) {
+        if (type != PlaceholderType.SpeedBuff) {
             int countersLayer = LayerMask.NameToLayer("Counters");
             if (countersLayer >= 0) go.layer = countersLayer;
             Rigidbody rb = go.AddComponent<Rigidbody>();
             rb.isKinematic = true;
             rb.useGravity = false;
         } else {
-            // SpeedBuff trigger
             BoxCollider bc = go.GetComponent<BoxCollider>();
             if (bc != null) bc.isTrigger = true;
         }
@@ -66,13 +73,23 @@ public class KitchenGameMultiplayer : MonoBehaviourPunCallbacks {
         PhotonView pv = go.AddComponent<PhotonView>();
         pv.Synchronization = ViewSynchronization.UnreliableOnChange;
 
-        if (addMouse) {
-            Mouse mouse = go.AddComponent<Mouse>();
-            pv.ObservedComponents = new List<Component> { mouse };
-            pv.ObservedComponents.RemoveAll(c => c == null);
-        } else {
-            go.AddComponent<SpeedBuffItem>();
+        switch (type) {
+            case PlaceholderType.Mouse: {
+                Mouse mouse = go.AddComponent<Mouse>();
+                pv.ObservedComponents = new List<Component> { mouse };
+                break;
+            }
+            case PlaceholderType.Spider: {
+                Spider spider = go.AddComponent<Spider>();
+                pv.ObservedComponents = new List<Component> { spider };
+                break;
+            }
+            case PlaceholderType.SpeedBuff: {
+                go.AddComponent<SpeedBuffItem>();
+                break;
+            }
         }
+        if (pv.ObservedComponents != null) pv.ObservedComponents.RemoveAll(c => c == null);
 
         go.SetActive(false);
         DontDestroyOnLoad(go);
@@ -114,6 +131,10 @@ public class KitchenGameMultiplayer : MonoBehaviourPunCallbacks {
         if (mouseToRegister != null && !defaultPool.ResourceCache.ContainsKey(MOUSE_PREFAB_NAME)) {
             defaultPool.ResourceCache.Add(MOUSE_PREFAB_NAME, mouseToRegister);
         }
+        GameObject spiderToRegister = spiderPrefab != null ? spiderPrefab : spiderPrefabRuntime;
+        if (spiderToRegister != null && !defaultPool.ResourceCache.ContainsKey(SPIDER_PREFAB_NAME)) {
+            defaultPool.ResourceCache.Add(SPIDER_PREFAB_NAME, spiderToRegister);
+        }
         GameObject buffToRegister = speedBuffPrefab != null ? speedBuffPrefab : speedBuffPrefabRuntime;
         if (buffToRegister != null && !defaultPool.ResourceCache.ContainsKey(SPEED_BUFF_PREFAB_NAME)) {
             defaultPool.ResourceCache.Add(SPEED_BUFF_PREFAB_NAME, buffToRegister);
@@ -132,6 +153,11 @@ public class KitchenGameMultiplayer : MonoBehaviourPunCallbacks {
     public void SpawnMouse(Vector3 position) {
         if (!PhotonNetwork.IsMasterClient) return;
         PhotonNetwork.Instantiate(MOUSE_PREFAB_NAME, position, Quaternion.identity);
+    }
+
+    public void SpawnSpider(Vector3 position) {
+        if (!PhotonNetwork.IsMasterClient) return;
+        PhotonNetwork.Instantiate(SPIDER_PREFAB_NAME, position, Quaternion.identity);
     }
 
     public void SpawnSpeedBuff(Vector3 position) {
